@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CleanMyDevice</title>
+<style>
+:root{color-scheme:dark;--violet:#9a77ff;--pink:#ff69b4;--cyan:#59ddff;--mint:#45e0b0;--amber:#ffc56a;--danger:#ff777e;--muted:rgba(255,255,255,.68);--line:rgba(255,255,255,.11);--card:rgba(255,255,255,.075)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff;background:transparent;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse at 88% 8%,rgba(105,80,205,.72),transparent 46%),radial-gradient(ellipse at 2% 90%,rgba(29,146,189,.2),transparent 48%),linear-gradient(145deg,#24104f 0%,#180d3e 48%,#11092e 100%)}
+.scroll{height:100%;overflow:auto;padding:20px 18px 14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.24) transparent}.scroll::-webkit-scrollbar{width:5px}.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:9px}
+.head{display:flex;align-items:center;justify-content:space-between;padding:1px 4px 15px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,#8b6bff,#f45aaa 58%,#4ecff3);box-shadow:0 7px 22px rgba(139,107,255,.36);font-size:19px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.56)}h1{font-size:21px;letter-spacing:-.45px;margin:2px 0 0;font-weight:730}.live{border:1px solid rgba(69,224,176,.3);color:#8bf0ce;background:rgba(69,224,176,.12);border-radius:99px;padding:6px 9px;font-size:10px;font-weight:700;white-space:nowrap}.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;box-shadow:0 0 9px currentColor}
+.hero{position:relative;overflow:hidden;padding:15px 16px;margin-bottom:11px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(115deg,rgba(136,87,236,.23),rgba(255,255,255,.065));box-shadow:0 10px 28px rgba(4,0,24,.15)}.hero:after{content:"";position:absolute;right:-30px;top:-42px;width:150px;height:150px;border-radius:50%;background:rgba(101,220,255,.1);filter:blur(30px);pointer-events:none}.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.hero-label{font-size:13px;font-weight:700}.hero-caption{font-size:10px;color:var(--muted);margin-top:4px}.scan-state{font-size:10px;color:#a5edff;text-align:right}.scanbar{height:4px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}.scanbar i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));transition:width .4s ease}
+.scan-quick{display:flex;align-items:center;gap:7px;width:100%;margin-top:11px;padding:9px 11px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:linear-gradient(100deg,rgba(135,99,252,.42),rgba(212,75,171,.26));color:#fff;font-size:10px;font-weight:700;cursor:pointer}.scan-quick:disabled{opacity:.55;cursor:default}.scan-quick span:last-child{margin-left:auto;color:rgba(255,255,255,.68);font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}.metric{min-height:91px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:inset 0 1px rgba(255,255,255,.035)}.metric-top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:650}.ico{width:25px;height:25px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:13px}.value{font-size:17px;font-weight:720;letter-spacing:-.25px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cyan{color:var(--cyan)}.mint{color:var(--mint)}.amber{color:var(--amber)}.pink{color:#ff9bc9}.red{color:var(--danger)}
+.section{margin:14px 1px 8px;display:flex;align-items:end;justify-content:space-between}.section h2{font-size:12px;margin:0;font-weight:720}.section span{font-size:9px;color:var(--muted)}
+.security{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid rgba(69,224,176,.17);border-radius:15px;background:linear-gradient(110deg,rgba(69,224,176,.10),rgba(255,255,255,.06));margin-bottom:10px}.security-icon{flex:0 0 auto;display:grid;place-items:center;width:31px;height:31px;border-radius:11px;background:rgba(69,224,176,.15);font-size:16px}.security-main{min-width:0;flex:1}.security-title{font-size:11px;font-weight:700}.security-copy{font-size:10px;line-height:1.4;color:var(--muted);margin-top:4px}.security button{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.12);border-radius:9px;color:white;padding:7px 9px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.devices{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045);margin-bottom:10px}.device-row{display:flex;align-items:center;gap:9px;padding:5px 0;color:rgba(255,255,255,.84);font-size:10px}.device-row:first-child{padding-top:1px}.device-row:last-child{padding-bottom:1px}.device-row .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.device-row .detail{color:var(--muted);font-size:9px}.empty{font-size:10px;color:var(--muted);padding:3px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.action{display:flex;gap:8px;align-items:center;min-height:45px;padding:8px 10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.055);color:#fff;text-align:left;cursor:pointer;transition:background .15s ease,transform .15s ease}.action:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}.action .aico{font-size:14px;width:20px;text-align:center}.action .atxt{font-size:10px;font-weight:650;line-height:1.2}.action .arrow{margin-left:auto;color:rgba(255,255,255,.45);font-size:12px}
+.footer{display:flex;gap:8px;border-top:1px solid rgba(255,255,255,.09);padding-top:11px}.footer button{height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;font-size:10px;font-weight:700;cursor:pointer}.footer .open{flex:1;background:linear-gradient(110deg,#8a67f9,#bd55cf);border:0;box-shadow:0 5px 16px rgba(129,91,238,.25)}.footer .close{width:38px;font-size:14px}.footnote{text-align:center;color:rgba(255,255,255,.38);font-size:9px;margin-top:9px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="scroll">
+  <header class="head"><div class="brand"><span class="mark">✦</span><div><div class="eyebrow">CleanMyDevice · locale</div><h1>Stato del Mac</h1></div></div><span class="live"><i class="pulse"></i>AGGIORNATO</span></header>
+  <section class="hero"><div class="hero-top"><div><div class="hero-label" id="scan-title">Pronto per un controllo</div><div class="hero-caption" id="scan-caption">Dati del Mac aggiornati all'apertura del pannello</div></div><div class="scan-state" id="scan-right">Locale · privato</div></div><button class="scan-quick" id="smart-scan" data-scan="smart"><span>✦</span><span>Avvia Smart Scan</span><span>Analisi rapida del Mac ›</span></button><div class="scanbar"><i id="scan-progress"></i></div></section>
+  <div class="grid">
+    <section class="metric"><div class="metric-top"><i class="ico cyan">▰</i>Macintosh HD</div><div class="value" id="disk-value">—</div><div class="sub" id="disk-sub">Spazio disponibile</div></section>
+    <section class="metric"><div class="metric-top"><i class="ico pink">▦</i>Memoria</div><div class="value" id="memory-value">—</div><div class="sub" id="memory-sub">Pressione —</div></section>
+    <section class="metric"><div class="metric-top"><i class="ico amber">⌘</i>Processo più attivo</div><div class="value" id="cpu-value">—</div><div class="sub" id="cpu-sub">Utilizzo CPU —</div></section>
+    <section class="metric"><div class="metric-top"><i class="ico mint">◈</i>Accesso al disco</div><div class="value" id="permission-value">—</div><div class="sub" id="permission-sub">Permesso macOS</div></section>
+  </div>
+  <section class="security"><div class="security-icon">✳</div><div class="security-main"><div class="security-title" id="malware-title">Controllo malware</div><div class="security-copy" id="malware-copy">Verifica manuale; non è un monitoraggio continuo.</div></div><button data-scan="malware">Scansiona</button></section>
+  <div class="section"><h2>Dispositivi collegati</h2><span id="device-count">—</span></div>
+  <section class="devices" id="devices"><div class="empty">Lettura dispositivi…</div></section>
+  <div class="section"><h2>Azioni rapide</h2><span>Apri una sezione</span></div>
+  <div class="actions">
+    <button class="action" data-route="junk"><span class="aico pink">✧</span><span class="atxt">Cache e cestino</span><span class="arrow">›</span></button>
+    <button class="action" data-route="privacy"><span class="aico mint">◉</span><span class="atxt">Browser e privacy</span><span class="arrow">›</span></button>
+    <button class="action" data-route="largeFiles"><span class="aico cyan">▱</span><span class="atxt">File grandi e vecchi</span><span class="arrow">›</span></button>
+    <button class="action" data-route="duplicates"><span class="aico cyan">⧉</span><span class="atxt">Duplicati e anteprime</span><span class="arrow">›</span></button>
+    <button class="action" data-route="performance"><span class="aico amber">ϟ</span><span class="atxt">Avvio e manutenzione</span><span class="arrow">›</span></button>
+    <button class="action" data-route="applications"><span class="aico">▦</span><span class="atxt">App e residui</span><span class="arrow">›</span></button>
+    <button class="action" data-route="recovery"><span class="aico pink">↶</span><span class="atxt">Recupero file eliminati</span><span class="arrow">›</span></button>
+    <button class="action" data-route="diskHealth"><span class="aico cyan">◉</span><span class="atxt">Salute dei dischi</span><span class="arrow">›</span></button>
+  </div>
+  <footer class="footer"><button class="open" data-route="dashboard">Apri CleanMyDevice</button><button class="close" data-command="close" aria-label="Chiudi">×</button></footer>
+  <div class="footnote">I dati restano sul Mac · v<span id="version">1.2</span></div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const send = message => window.webkit?.messageHandlers?.menuBar?.postMessage(message);
+  const staticEnglish = {
+    'CleanMyDevice · locale':'CleanMyDevice · local','Stato del Mac':'Mac status','AGGIORNATO':'UPDATED',
+    'Pronto per un controllo':'Ready for a check','Dati del Mac aggiornati all\'apertura del pannello':'Mac info refreshed when the panel opened',
+    'Locale · privato':'Local · private','Avvia Smart Scan':'Run Smart Scan','Analisi rapida del Mac ›':'Quick Mac scan ›',
+    'Spazio disponibile':'Free storage','Memoria':'Memory','Pressione —':'Pressure —','Processo più attivo':'Top process',
+    'Utilizzo CPU —':'CPU usage —','Accesso al disco':'Disk access','Permesso macOS':'macOS permission',
+    'Controllo malware':'Malware check','Verifica manuale; non è un monitoraggio continuo.':'Manual check; not continuous monitoring.',
+    'Scansiona':'Scan','Dispositivi collegati':'Connected devices','Azioni rapide':'Quick actions','Apri una sezione':'Open a section',
+    'Cache e cestino':'Caches and Trash','Browser e privacy':'Browser and privacy','File grandi e vecchi':'Large and old files',
+    'Duplicati e anteprime':'Duplicates and previews','Avvio e manutenzione':'Startup and maintenance','App e residui':'Apps and leftovers',
+    'Recupero file eliminati':'Recover deleted files','Salute dei dischi':'Drive health','Apri CleanMyDevice':'Open CleanMyDevice',
+    'Chiudi':'Close','I dati restano sul Mac':'Your data stays on your Mac'
+  };
+  const originalText = new WeakMap();
+  let locale = 'it-IT';
+  const label = (it, en) => locale === 'en-US' ? en : it;
+  function localizeStatic(english) {
+    const walker = document.createTreeWalker(document.querySelector('.scroll'), NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+      const original = originalText.get(node);
+      const trimmed = original.trim();
+      const translated = english ? staticEnglish[trimmed] : null;
+      node.nodeValue = translated ? original.replace(trimmed, translated) : original;
+    }
+  }
+  const formatBytes = n => { n=Number(n)||0; if(n>=1e12)return `${(n/1e12).toLocaleString(locale,{maximumFractionDigits:1})} TB`; if(n>=1e9)return `${(n/1e9).toLocaleString(locale,{maximumFractionDigits:1})} GB`; if(n>=1e6)return `${(n/1e6).toLocaleString(locale,{maximumFractionDigits:0})} MB`; return `${Math.round(n/1e3).toLocaleString(locale)} KB`; };
+  document.addEventListener('click', event => {
+    const route = event.target.closest('[data-route]')?.dataset.route;
+    const scan = event.target.closest('[data-scan]')?.dataset.scan;
+    const command = event.target.closest('[data-command]')?.dataset.command;
+    if(route) send({command:'open',route}); else if(scan) send({command:'scan',module:scan}); else if(command) send({command});
+  });
+  window.menuPanel = { update(s) {
+    const preference=s.language||'auto'; const english=preference==='en'||(preference==='auto'&&(s.systemLanguage||navigator.languages?.[0]||navigator.language||'it').toLowerCase().startsWith('en'));
+    locale=english?'en-US':'it-IT'; document.documentElement.lang=english?'en':'it'; localizeStatic(english);
+    const disk=s.disk||{}; const memory=s.memory||{}; const cpu=s.cpu||{}; const malware=s.malware||{};
+    $('disk-value').textContent = disk.free == null ? label('Non disponibile','Unavailable') : `${formatBytes(disk.free)} ${label('liberi','free')}`;
+    $('disk-sub').textContent = disk.total ? `${disk.name} · ${Math.round((disk.usedRatio||0)*100)}% ${label('usato','used')}` : label('Spazio disponibile','Free storage');
+    $('memory-value').textContent = memory.total ? `${formatBytes(memory.used)} / ${formatBytes(memory.total)}` : label('Non disponibile','Unavailable');
+    $('memory-sub').textContent = `${label('Pressione','Pressure')} ${label(memory.pressure||'non disponibile',memory.pressure==='Normale'?'Normal':memory.pressure==='Moderata'?'Moderate':memory.pressure||'unavailable')} · swap ${formatBytes(memory.swap||0)}`;
+    $('cpu-value').textContent = cpu.name || label('Inattivo','Idle');
+    $('cpu-sub').textContent = `${label('Utilizzo CPU','CPU usage')} ${cpu.usage == null ? '—' : `${Number(cpu.usage).toLocaleString(locale,{maximumFractionDigits:1})}%`}`;
+    $('permission-value').textContent = s.permission ? label('Attivo','Enabled') : label('Da concedere','Needs permission');
+    $('permission-value').className = `value ${s.permission?'mint':'amber'}`;
+    $('permission-sub').textContent = s.permission ? label('Accesso completo al disco','Full Disk Access') : label('Alcune cartelle potrebbero non essere leggibili','Some folders may not be readable');
+    $('malware-title').textContent = malware.checked ? (malware.findings ? label(`${malware.findings} elementi da rivedere`,`${malware.findings} items to review`) : label('Ultimo controllo senza segnalazioni','No issues in the last check')) : label('Scansione malware manuale','Manual malware scan');
+    $('malware-copy').textContent = malware.checked ? label(malware.detail||'Controllo manuale',`Manual check · ${Number(malware.scanned)||0} items scanned`) : label('Il controllo parte solo quando lo avvii.','The check runs only when you start it.');
+    $('malware-title').className = `security-title ${malware.findings?'amber':'mint'}`;
+    const devices=s.externalVolumes||[]; $('device-count').textContent=devices.length?`${devices.length} ${label('rilevati','connected')}`:label('Nessuno rilevato','None connected');
+    $('devices').innerHTML = devices.length ? devices.map(v=>`<div class="device-row"><span class="cyan">▰</span><span class="name" title="${String(v.mountPoint||'').replaceAll('"','&quot;')}">${String(v.name||label('Disco esterno','External drive')).replaceAll('&','&amp;').replaceAll('<','&lt;')}</span><span class="detail">${formatBytes(v.free)} ${label('liberi','free')}</span></div>`).join('') : `<div class="empty">${label('Collega un disco esterno o una chiavetta per mostrarli qui.','Connect an external drive or USB stick to see it here.')}</div>`;
+    if(s.scanning){$('scan-title').textContent=label('Scansione in corso','Scan in progress');$('scan-caption').textContent=s.scanStatus||label('Analisi del Mac','Checking your Mac');$('scan-right').textContent=`${Math.round((s.progress||0)*100)}%`;$('scan-progress').style.width=`${Math.max(2,(s.progress||0)*100)}%`;}
+    else {$('scan-title').textContent=label('Riepilogo aggiornato','Summary updated');$('scan-caption').textContent=s.lastScan?`${label('Ultima scansione:','Last scan:')} ${new Date(s.lastScan).toLocaleString(locale,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:label('Avvia una scansione quando vuoi','Start a scan whenever you like');const warningCount=Number(s.diagnosticCount)||0;$('scan-right').textContent=`${warningCount} ${warningCount===1?label('avviso','alert'):label('avvisi','alerts')}`;$('scan-progress').style.width='100%';}
+    $('smart-scan').disabled=!!s.scanning;$('smart-scan').querySelector('span:nth-child(2)').textContent=s.scanning?label('Scansione in corso…','Scanning…'):label('Avvia Smart Scan','Run Smart Scan');
+    $('version').textContent=s.version||'1.2';
+  }};
+})();
+</script>
+</body>
+</html>
