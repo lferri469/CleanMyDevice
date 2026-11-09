@@ -41,6 +41,8 @@ enum PrivilegedCommandService {
         arguments: [String],
         timeout: TimeInterval = 600,
         cancelMarker: URL? = nil,
+        progressFile: URL? = nil,
+        progress: ((Double, String) -> Void)? = nil,
         isCancelled: () -> Bool
     ) -> ShellResult {
         let command = arguments.map(shellQuote).joined(separator: " ")
@@ -53,7 +55,18 @@ enum PrivilegedCommandService {
         }
 
         var sentCancellation = false
+        var lastProgress = ""
         while finished.wait(timeout: .now() + 0.2) == .timedOut {
+            if let progressFile,
+               let text = try? String(contentsOf: progressFile, encoding: .utf8),
+               text != lastProgress,
+               let data = text.data(using: .utf8),
+               let row = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                lastProgress = text
+                let value = (row["progress"] as? NSNumber)?.doubleValue ?? 0
+                let status = row["status"] as? String ?? "Scansione disco"
+                progress?(value, status)
+            }
             if !sentCancellation && isCancelled() {
                 sentCancellation = true
                 if let cancelMarker {

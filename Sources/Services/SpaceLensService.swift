@@ -48,6 +48,12 @@ final class SpaceLensTree {
         let totalFiles: Int
     }
 
+    private static func normalizedComparisonPath(_ path: String) -> String {
+        let standardized = URL(fileURLWithPath: path).standardizedFileURL.path
+        guard standardized != "/" else { return standardized }
+        return "/" + standardized.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    }
+
     static var lastScanURL: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("CleanMyDevice", isDirectory: true)
@@ -86,7 +92,7 @@ final class SpaceLensTree {
 
     func saveSnapshot(to url: URL) throws {
         let snapshot = Snapshot(
-            version: 1,
+            version: 2,
             root: root,
             scannedAt: scannedAt,
             dirSizes: dirSizes,
@@ -113,7 +119,7 @@ final class SpaceLensTree {
     static func loadSnapshot(from url: URL) -> SpaceLensTree? {
         guard let data = try? Data(contentsOf: url),
               let snapshot = try? PropertyListDecoder().decode(Snapshot.self, from: data),
-              snapshot.version == 1 else { return nil }
+              snapshot.version == 2 else { return nil }
         return SpaceLensTree(snapshot: snapshot)
     }
 
@@ -142,7 +148,8 @@ final class SpaceLensTree {
         }()
         // /.nofollow is an empty runtime shim on this host, but its resource values
         // can expose a virtual file tree unrelated to the Macintosh HD volume.
-        let skip: Set<String> = root == "/" ? ["/System", "/Volumes", "/dev", "/private/var/vm", "/cores", "/.nofollow"] : []
+        let skip: Set<String> = Set((root == "/" ? ["/System", "/Volumes", "/dev", "/private/var/vm", "/cores", "/.nofollow"] : [])
+            .map(Self.normalizedComparisonPath))
 
         // Primo livello: i file vanno nella radice, le cartelle diventano lavori paralleli.
         let rootAcc = Acc()
@@ -151,7 +158,7 @@ final class SpaceLensTree {
         for url in entries {
             guard let v = try? url.resourceValues(forKeys: Self.keySet), v.isSymbolicLink != true else { continue }
             if v.isDirectory == true {
-                if skip.contains(url.path) { continue }
+                if skip.contains(Self.normalizedComparisonPath(url.path)) { continue }
                 topDirs.append((url, v.isPackage == true))
             } else {
                 let size = Int64(v.totalFileAllocatedSize ?? v.fileAllocatedSize ?? 0)

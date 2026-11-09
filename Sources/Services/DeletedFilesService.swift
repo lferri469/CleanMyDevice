@@ -253,7 +253,7 @@ enum DeletedFilesService {
                 items: [],
                 errors: [
                     "Nessun backup Time Machine collegato e nessuno snapshot APFS locale disponibile.",
-                    "Sui dischi SSD (TRIM) i file svuotati dal Cestino vengono cancellati fisicamente: senza un backup non sono recuperabili."
+                    "Su SSD/APFS macOS può inviare TRIM dopo lo svuotamento. Se il dispositivo ha già liberato quei blocchi, il recupero software non è possibile; controlla eventuali snapshot o backup."
                 ],
                 root: nil
             )

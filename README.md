@@ -19,15 +19,15 @@ CleanMyDevice riunisce in un'unica interfaccia:
 | **Ricerca file** | Cerca nella cartella Inizio o in una cartella/disco scelto. Nome contiene/inizia/finisce con, tipo, dimensione e file nascosti. Opzione per eseguire la sola ricerca come amministratore: macOS chiede la password e l’azione resta in sola lettura. |
 | **Space Lens** | Analizza Macintosh HD o una cartella scelta, con esclusione delle cartelle protette di macOS; salva localmente l’ultima mappa per riaprirla senza ripetere la scansione. |
 | **Duplicati** | Tutti i tipi di file su **tutti i dischi** (home, Musica, /Users/Shared, volumi esterni), scelta dischi e dimensione minima (100 KB–100 MB), filtri per tipo e disco; confronto affiancato delle anteprime per foto e video (fino a quattro copie). Spotlight con fallback a lettura diretta per i volumi non indicizzati. Escluso l'interno di app e librerie. |
-| **Applicazioni** | Inventario di `/Applications` e `~/Applications`, icone reali, dimensioni, ultimo uso e residui associati. |
+| **Applicazioni** | Inventario di `/Applications` e `~/Applications`, icone reali, dimensioni, ultimo uso e residui associati cercati per nome e identificativo nelle Librerie utente e di sistema. I candidati vengono mostrati prima della conferma; macOS può chiedere l'autorizzazione per spostare quelli di sistema nel Cestino. |
 | **Monitor processi** | Tabella aggiornata ogni 5 secondi, ordinabile cliccando sulle intestazioni (processo, PID/PPID, CPU, memoria residente/virtuale, utente, stato e durata). GPU è mostrata come non disponibile: il campionamento per processo di macOS richiede privilegi amministratore. La chiusura è confermata, limitata ai processi dell'utente e bloccata per i componenti essenziali di macOS. |
 | **Privacy** | Cache e cronologie di Safari, Chrome, Brave, Edge, Arc, Firefox e recenti di macOS. |
 | **Malware** | Controllo euristico di LaunchAgents/LaunchDaemons, plugin browser ed estensioni sospette, con quarantena locale. |
 | **Salute disco** | Capacità, spazio purgeable, S.M.A.R.T., FileVault, file system, tipo di disco e volumi montati (corretto per macOS 26). |
 | **Utility disco** | Formatta dischi esterni o crea 2–3 partizioni con APFS, ExFAT, Mac OS Extended o FAT32. Esclude disco di avvio e disco che ospita l’app; richiede conferma digitando l’identificativo e l’autorizzazione amministratore di macOS. |
 | **Telefono** | Android via ADB (storage, cartelle, backup foto/video, trim cache), iPhone/iPad via USB e backup iOS locali. |
-| **Recupero file** | Solo file eliminati e realmente recuperabili, con nome, tipologia e data: **Cestino** di tutti i dischi (con "Rimetti al suo posto"); se una cartella è negata, macOS può chiedere l’autorizzazione amministratore e riprovare in sola lettura. **Time Machine / snapshot APFS** e **immagini disco** (carving con verifica di integrità). Filtri per periodo, tipologia e nome. |
-| **Menu bar** | Pannello rapido con spazio libero, memoria, processo più attivo, permessi, volumi esterni, risultato dell'ultimo controllo malware e scorciatoie agli strumenti. Rimane disponibile anche dopo aver chiuso la finestra principale; il controllo malware resta manuale. |
+| **Recupero file** | **Cestino** di tutti i dischi (con "Rimetti al suo posto"), **Time Machine / snapshot APFS**, immagini disco e scansione raw in sola lettura di volumi APFS/HFS+ montati. La scansione raw richiede Accesso completo al disco e un’autorizzazione amministratore macOS; mappa i blocchi attuali uno alla volta, cerca firme supportate e salva i candidati su un altro disco fisico. Nomi originali e cartelle non sono ricostruibili; i risultati vanno verificati. |
+| **Menu bar** | Pannello rapido con spazio libero e memoria aggiornati ogni 2 secondi, processo più attivo, permessi, volumi esterni, risultato dell'ultimo controllo malware e scorciatoie agli strumenti. I collegamenti e scollegamenti dei dischi aggiornano l'elenco dei volumi. Rimane disponibile anche dopo aver chiuso la finestra principale; il controllo malware resta manuale. |
 | **Onboarding** | Introduzione guidata a permessi, scansione in sola lettura e conferme. |
 | **Esclusioni** | Cartelle "non toccare mai" persistenti, rispettate da scanner e cleaner. |
 | **Quarantena** | Elenco elementi sospetti con ripristino nella posizione originale o in Download. |
@@ -68,7 +68,8 @@ Schermata Space Lens da rigenerare dopo la verifica della scansione completa di 
 - Pulizia verso il **Cestino** quando possibile; l'eliminazione definitiva è limitata al Cestino e richiede un avviso rosso.
 - Allowlist di percorsi: cache, log, dati sviluppatore, Cestino, backup e file scelti dall'utente.
 - Divieto assoluto su `/`, `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/private`, Keychain, Mail, Messaggi, Foto, Account e volumi di sistema.
-- L’interfaccia non viene mai eseguita come root. Le funzioni che richiedono privilegi li chiedono a macOS per la singola attività: ricerca file facoltativa, manutenzione e azioni di sistema, Utility Disco, scansione del Cestino e ripristino dei file quando l’accesso normale è negato. La pulizia ordinaria resta nella sessione dell’utente. La password amministratore non sostituisce Accesso completo al disco, che resta un permesso privacy separato di macOS. Nessuna scrittura diretta su dispositivi raw; la formattazione usa `diskutil`, solo su dischi esterni fisici dopo conferma digitando l’identificativo. Il disco di avvio e quello che ospita l’app sono esclusi.
+- L’interfaccia non viene mai eseguita come root. Le funzioni che richiedono privilegi li chiedono a macOS per la singola attività: ricerca file, manutenzione, Utility Disco e recupero raw in sola lettura. La scansione raw non scrive sulla sorgente e richiede di salvare i risultati su un disco fisico diverso. La password amministratore non sostituisce Accesso completo al disco, che resta un permesso privacy separato di macOS. La formattazione usa `diskutil`, solo su dischi esterni fisici dopo conferma digitando l’identificativo. Il disco di avvio e quello che ospita l’app sono esclusi dalle operazioni di formattazione.
+- Per spostare nel Cestino un’app protetta dentro `/Applications`, CleanMyDevice chiede a macOS un’autorizzazione amministratore limitata al singolo spostamento. L’interfaccia non viene elevata e la password non viene memorizzata.
 - Quarantena locale per i malware, con manifest e ripristino; log locale in `~/Library/Logs/CleanMyDevice.log`.
 - **Svuota Cestino**: se macOS non consente la lettura diretta di `~/.Trash`, l'app chiede il permesso e usa Finder come fallback autorizzato.
 - Esclusioni utente persistenti: una cartella esclusa non viene analizzata né pulita.
@@ -200,7 +201,7 @@ CleanMyDevice/
 
 ## Limiti dichiarati
 
-- **APFS/TRIM**: un file svuotato dal Cestino su SSD viene azzerato fisicamente; è recuperabile solo da Time Machine o da uno snapshot APFS. Il carving funziona su immagini disco e mostra solo file con fine verificata.
+- **APFS/TRIM**: dopo lo svuotamento macOS può comunicare al disco SSD che alcuni blocchi sono liberi; quando il dispositivo li ha invalidati, nessun software può ricostruirne i dati. Controlla Time Machine e gli snapshot locali. La scansione raw è carving per firme, non un parser completo della mappa APFS: mappa i blocchi uno alla volta, ma i file compressi non esposti da macOS vengono esclusi e segnalati. Può non trovare file frammentati e mostra candidati da verificare; nomi e cartelle originali non sono disponibili. Supporta qui APFS/HFS+ montati, non exFAT/FAT/NTFS. Cifratura e TRIM possono impedire completamente il recupero.
 - **iOS**: la cancellazione diretta di foto/messaggi non è consentita dalle protezioni Apple. L'app analizza i backup locali e guida all'uso di Finder.
 - **Android**: il trim cache dipende dai permessi del produttore; alcune cartelle di `Android/data` possono essere non leggibili.
 - **Malware**: è un rilevatore euristico, non un antivirus con definizioni cloud.
@@ -209,7 +210,7 @@ CleanMyDevice/
 
 ## Roadmap
 
-- Recupero APFS raw con accesso privilegiato controllato, sessioni e filtri.
+- Parser APFS completo con recupero di metadati, nomi e directory originali; sessioni di scansione e altri file system.
 - Space Lens visuale e monitoraggio protezione in background.
 - Login item e launch agents con `launchctl`.
 - Backup byte-to-byte con SHA-256, RAID/NAS/SSH, bad block.

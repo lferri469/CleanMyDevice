@@ -13,7 +13,8 @@ echo "==> Compilazione"
 typeset -a files
 files=("${(@f)$(find "$ROOT/Sources/Core" "$ROOT/Sources/Services" "$ROOT/Sources/Backend" "$ROOT/Sources/AppKit" -name '*.swift')}")
 files+=("$ROOT/Sources/App/SelfTest.swift")
-swiftc -O -swift-version 5 "${files[@]}" -o "$APP/Contents/MacOS/$NAME"
+clang -O2 -c "$ROOT/Sources/Core/RawExtentMap.c" -o "$BUILD/RawExtentMap.o"
+swiftc -O -swift-version 5 "${files[@]}" "$BUILD/RawExtentMap.o" -o "$APP/Contents/MacOS/$NAME"
 
 echo "==> Risorse web"
 cp -R "$ROOT/Resources/web" "$APP/Contents/Resources/web"

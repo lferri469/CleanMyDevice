@@ -145,6 +145,25 @@
     "Sto interrogando diskutil per capacità e stato S.M.A.R.T.": "Checking capacity and S.M.A.R.T. status.",
     "Lo spazio purgeable è la parte che macOS può liberare automaticamente. CleanMyDevice non formatta, non partiziona e non smonta volumi.": "Purgeable space is storage macOS can free automatically. CleanMyDevice does not format, partition, or unmount drives.",
     "Nome originale non disponibile: il file è ricostruito dal contenuto": "Original name unavailable: file reconstructed from its contents",
+    "Disco / SSD": "Drive / SSD", "Cestino": "Trash", "Eliminati dal disco": "Deleted from drive", "Immagine disco": "Disk image",
+    "Cerca firme recuperabili nelle aree libere del volume selezionato.": "Search recoverable signatures in free areas of the selected volume.",
+    "File eliminati ancora nel Cestino di tutti i dischi: nome, tipo e contenuto intatti.": "Files still in Trash on all drives, with original names and contents.",
+    "File cancellati definitivamente ma presenti nell'ultimo backup Time Machine o snapshot APFS.": "Files permanently deleted but still present in the latest Time Machine backup or APFS snapshot.",
+    "Ricostruisce file riconosciuti da un'immagine .dmg/.img/.iso.": "Reconstruct files recognized in a .dmg/.img/.iso image.",
+    "Cerca file cancellati": "Search for deleted files", "Cerca contenuti ricostruibili nei blocchi non associati ai file correnti.": "Search for reconstructable content in blocks not associated with current files.",
+    "Cerca contenuti ricostruibili nei blocchi non associati ai file correnti.": "Search for reconstructable content in blocks not associated with current files.",
+    "Scansione grezza in sola lettura.": "Read-only raw scan.",
+    "Richiede sia Accesso completo al disco sia l’autorizzazione amministratore di macOS: sono permessi distinti.": "Requires both Full Disk Access and macOS administrator authorization; these are separate permissions.",
+    "Attiva Accesso completo al disco per CleanMyDevice in Impostazioni di Sistema, poi riavvia l’app.": "Enable Full Disk Access for CleanMyDevice in System Settings, then restart the app.",
+    "Apri permessi": "Open permissions", "Riavvia app": "Restart app",
+    "La mappatura esclude i blocchi dei file attuali che il file system consente di identificare; firme residue e metadati possono produrre candidati da verificare. Salva sempre su un disco fisico diverso.": "The map excludes current-file blocks the file system can identify; leftover signatures and metadata may produce candidates that need review. Always save to a different physical drive.",
+    "Contenuti ricostruiti per firma: il nome originale non è disponibile e l’integrità va verificata": "Content reconstructed from signatures: the original name is unavailable, and integrity must be checked.",
+    "Candidati trovati": "Candidates found",
+    "Cerca contenuti rimasti sul disco": "Search for content left on the drive",
+    "Scegli il volume che conteneva i file. La scansione legge il disco senza modificarlo e cerca firme ricostruibili; non può garantire che i dati non siano stati sovrascritti o rimossi da TRIM.": "Choose the volume that held the files. The scan reads without modifying the drive and searches for reconstructable signatures; it cannot guarantee the data was not overwritten or removed by TRIM.",
+    "Nessun candidato trovato": "No candidates found",
+    "Non ho trovato firme integre nei blocchi analizzati. TRIM, sovrascrittura, cifratura o frammentazione possono aver reso i dati irrecuperabili.": "No intact signatures were found in the scanned blocks. TRIM, overwriting, encryption, or fragmentation may have made the data unrecoverable.",
+    "La scansione cerca JPEG, PNG, GIF, PDF, MP4, ZIP e database SQLite nei blocchi non associati ai file attuali. Metadati e residui possono generare candidati non validi; file frammentati e formati non riconosciuti potrebbero non essere ricostruiti. APFS cifrato e SSD con TRIM possono impedire il recupero. I nomi originali non sono disponibili.": "The scan searches for JPEG, PNG, GIF, PDF, MP4, ZIP, and SQLite signatures in blocks not associated with current files. Metadata and residue may produce invalid candidates; fragmented files and unrecognized formats may not be reconstructed. Encrypted APFS and SSD TRIM may prevent recovery. Original names are unavailable.",
     "Il ripristino sposta il file fuori dal Cestino": "Restore moves the file out of Trash", "Il recupero copia il file dal backup, che resta intatto": "Recovery copies the file from the backup, which stays untouched",
     "Cosa è recuperabile": "What can be recovered", "Più tardi": "Later",
     "Mettere in quarantena?": "Move to quarantine?", "Metti in quarantena": "Move to quarantine", "Ripulire la cache di Android?": "Clear Android cache?",
@@ -183,14 +202,34 @@
     "Il processo è protetto": "This process is protected",
     "La richiesta di chiusura inviata a": "Quit request sent to", "Segnale di chiusura inviato a": "Quit signal sent to",
     "non ha accettato la richiesta di chiusura": "did not accept the quit request", "macOS non ha consentito di terminare": "macOS did not allow",
-    "L'aggiornamento automatico è in corso": "Automatic refresh is running"
+    "L'aggiornamento automatico è in corso": "Automatic refresh is running",
+    "Risultati dettagliati": "Detailed results",
+    "Analizza prestazioni": "Analyze performance",
+    "Tutti gli elementi trovati, raggruppati per sezione": "Every result found, grouped by section",
+    "Cronologia e cookie richiedono una tua selezione esplicita.": "History and cookies require your explicit selection.",
+    "Privacy e browser": "Privacy and browsers",
+    "Nessun elemento trovato in questa sezione.": "No items found in this section.",
+    "Apri strumento": "Open tool",
+    "Elimina definitivamente": "Delete permanently",
+    "Già nel Cestino": "Already in Trash",
+    "Questa eliminazione è irreversibile. Controlla l'elenco prima di confermare.": "This deletion cannot be undone. Review the list before confirming.",
+    "elementi sono già nel Cestino e verranno eliminati definitivamente; gli altri saranno spostati nel Cestino.": "items are already in Trash and will be permanently deleted; the rest will be moved to Trash.",
+    "La selezione include cronologia o cookie. I browser dovrebbero essere chiusi prima della pulizia.": "The selection includes browser history or cookies. Close browsers before cleanup."
   });
 
   function translate(text, locale) {
     if (!String(locale || "").toLowerCase().startsWith("en")) return text;
     const trimmed = String(text).trim();
     if (EN[trimmed]) return text.replace(trimmed, EN[trimmed]);
-    let match = trimmed.match(/^Ciao,\s+(.+)$/);
+    let match = trimmed.match(/^(\d+) elementi nelle sezioni di pulizia$/);
+    if (match) return text.replace(trimmed, `${match[1]} items across cleanup sections`);
+    match = trimmed.match(/^(\d+) elementi$/);
+    if (match) return text.replace(trimmed, `${match[1]} items`);
+    match = trimmed.match(/^(\d+) selezionati$/);
+    if (match) return text.replace(trimmed, `${match[1]} selected`);
+    match = trimmed.match(/^(\d+) elementi sono già nel Cestino e verranno eliminati definitivamente; gli altri saranno spostati nel Cestino\.$/);
+    if (match) return text.replace(trimmed, `${match[1]} items are already in Trash and will be permanently deleted; the rest will be moved to Trash.`);
+    match = trimmed.match(/^Ciao,\s+(.+)$/);
     if (match) return text.replace(trimmed, `Hello, ${match[1]}`);
     match = trimmed.match(/^Trovati\s+(\d+)\s+file\s+su\s+([\d.,]+)\s+elementi(.*)$/);
     if (match) return text.replace(trimmed, `Found ${match[1]} files across ${match[2]} items${match[3] ? " · reached the result or scan limit" : ""}`);
@@ -210,6 +249,12 @@
     if (match) return text.replace(trimmed, `Severity ${translate(match[1], locale).trim().toLowerCase()}`);
     match = trimmed.match(/^(\d+) di (\d+) file recuperabili · (.+)$/);
     if (match) return text.replace(trimmed, `${match[1]} of ${match[2]} recoverable files · ${match[3]}`);
+    match = trimmed.match(/^(\d+) di (\d+) candidati trovati · (.+)$/);
+    if (match) return text.replace(trimmed, `${match[1]} of ${match[2]} candidates found · ${match[3]}`);
+    match = trimmed.match(/^(\d+) candidati trovati · verifica i file dopo il recupero$/);
+    if (match) return text.replace(trimmed, `${match[1]} candidates found · check files after recovery`);
+    match = trimmed.match(/^Ho escluso dalla mappatura ([\d.,]+) file compressi che macOS non espone come blocchi raw\. Verifica i candidati: alcuni potrebbero provenire da residui di sistema\.$/);
+    if (match) return text.replace(trimmed, `Excluded ${match[1]} compressed files that macOS does not expose as raw blocks. Review candidates because some may come from system remnants.`);
     match = trimmed.match(/^Nessun file sopra\s+(.+)\s+con questo filtro per età\.$/);
     if (match) return text.replace(trimmed, `No files larger than ${match[1]} match this last-opened filter.`);
     match = trimmed.match(/^Mostra altri\s+(\d+)$/);

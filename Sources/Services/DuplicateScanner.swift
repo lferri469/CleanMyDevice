@@ -39,23 +39,15 @@ enum DuplicateScanner {
             if isCancelled() { return [] }
             if files.count >= options.maxFiles { break }
             progress?(0.02 + 0.08 * Double(index) / Double(max(1, roots.count)), "Indicizzo \(root.lastPathComponent)")
-            var found: [URL] = []
-            if options.roots == nil {
-                let spot = SpotlightFiles.candidates(
-                    in: [root],
-                    minSize: options.minSize,
-                    maxFiles: options.maxFiles - files.count,
-                    timeout: 60,
-                    excluding: excluded,
-                    isCancelled: isCancelled
-                )
-                found = spot.urls
-            }
-            // Volume non indicizzato da Spotlight (o radice esplicita): lettura diretta del disco.
-            if found.isEmpty {
-                found = FileTools.enumerateFiles(roots: [root], maxFiles: options.maxFiles - files.count)
-                    .filter { url in !excluded.contains { url.path.hasPrefix($0.path + "/") } }
-            }
+            // Walk every selected root. Spotlight can return a successful but partial
+            // result when indexing is incomplete, which made the scan silently miss files.
+            let found = enumerateCandidates(
+                in: root,
+                minSize: options.minSize,
+                maxFiles: options.maxFiles - files.count,
+                excluding: excluded,
+                isCancelled: isCancelled
+            )
             files.append(contentsOf: found)
         }
         files = files.filter { !isInsideBundle($0.path) }
@@ -93,19 +85,16 @@ enum DuplicateScanner {
             }
             var byHash: [String: [URL]] = [:]
             for prefixGroup in byPrefix.values where prefixGroup.count > 1 {
-                for (index, url) in prefixGroup.enumerated() {
+                for url in prefixGroup {
                     if isCancelled() { break }
                     progress?(0.08 + 0.86 * Double(processed) / Double(totalCandidates), "Verifico \(prefixGroup.count) file da \(ByteFormatter.compact(Int64(size)))")
-                    let hash: String?
-                    if Int64(size) > 64_000_000 {
-                        hash = FileTools.sha256Sample(of: url)
-                    } else {
-                        hash = FileTools.sha256(of: url)
-                    }
+                    // Prefix hashing is only a cheap prefilter. Confirm every group
+                    // with the complete file so large files with matching ends do
+                    // not become false duplicates.
+                    let hash = FileTools.sha256(of: url)
                     if let hash {
                         byHash[hash, default: []].append(url)
                     }
-                    _ = index
                 }
             }
             for (hash, sameFiles) in byHash where sameFiles.count > 1 {
@@ -136,5 +125,43 @@ enum DuplicateScanner {
         progress?(0.99, "Duplicati trovati")
         AppLog.write("Duplicate scan: \(groups.count) gruppi")
         return groups
+    }
+
+    private static func enumerateCandidates(
+        in root: URL,
+        minSize: Int64,
+        maxFiles: Int,
+        excluding excludedRoots: [URL],
+        isCancelled: () -> Bool
+    ) -> [URL] {
+        guard maxFiles > 0 else { return [] }
+        let excludedPaths = excludedRoots.map { $0.standardizedFileURL.path }
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
+        var found: [URL] = []
+        guard let enumerator = FileManager.default.enumerator(
+            at: root,
+            includingPropertiesForKeys: keys,
+            options: [.skipsPackageDescendants]
+        ) else { return [] }
+
+        for case let url as URL in enumerator {
+            if isCancelled() || found.count >= maxFiles { break }
+            let path = url.standardizedFileURL.path
+            if isInsideBundle(path + "/") {
+                enumerator.skipDescendants()
+                continue
+            }
+            if excludedPaths.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
+                enumerator.skipDescendants()
+                continue
+            }
+            guard let values = try? url.resourceValues(forKeys: Set(keys)),
+                  values.isRegularFile == true,
+                  values.isSymbolicLink != true,
+                  let size = values.fileSize,
+                  Int64(size) >= minSize else { continue }
+            found.append(url)
+        }
+        return found
     }
 }

@@ -1,6 +1,30 @@
 import Foundation
 
 enum ApplicationScanner {
+    private struct ResidueRoot {
+        var url: URL
+        var risk: RiskLevel
+        var kind: ItemKind
+        var maxDepth: Int
+    }
+
+    private struct ResidueLocation {
+        var url: URL
+        var risk: RiskLevel
+        var kind: ItemKind
+    }
+
+    private static let systemResiduePaths = [
+        "/Library/Application Support",
+        "/Library/Caches",
+        "/Library/Logs",
+        "/Library/Preferences",
+        "/Library/LaunchAgents",
+        "/Library/LaunchDaemons",
+        "/Library/PrivilegedHelperTools",
+        "/Library/StartupItems"
+    ]
+
     static func scan(
         progress: ((Double, String) -> Void)? = nil,
         isCancelled: () -> Bool = { false }
@@ -28,6 +52,7 @@ enum ApplicationScanner {
 
         var seen = Set<String>()
         appURLs = appURLs.filter { seen.insert($0.standardizedFileURL.path).inserted }
+        let residueLocations = discoverResidueLocations(home: home)
         var apps: [AppInfo] = []
         let total = max(1, appURLs.count)
         for (index, url) in appURLs.enumerated() {
@@ -51,9 +76,33 @@ enum ApplicationScanner {
                     size: size,
                     lastUsed: lastUsed,
                     isSystem: isSystem,
-                    leftovers: leftovers(for: bundleID)
+                    leftovers: []
                 )
             )
+        }
+        for index in apps.indices {
+            let app = apps[index]
+            let matches = residueLocations.filter {
+                isRelated($0.url.lastPathComponent, to: app)
+            }
+            let exclusiveMatches = matches.filter { location in
+                apps.filter { isRelated(location.url.lastPathComponent, to: $0) }.count == 1
+            }
+            apps[index].leftovers = exclusiveMatches.map { location in
+                let detail = isSystemResidue(location.url)
+                    ? location.url.path
+                    : location.url.path.replacingOccurrences(of: home.path, with: "~")
+                return ScanItem(
+                    url: location.url,
+                    name: location.url.lastPathComponent,
+                    size: FileTools.size(of: location.url),
+                    category: "Residui app",
+                    detail: detail,
+                    risk: location.risk,
+                    selected: false,
+                    kind: location.kind
+                )
+            }.sorted { $0.size > $1.size }
         }
         progress?(0.99, "Applicazioni trovate")
         apps.sort { $0.size > $1.size }
@@ -61,39 +110,83 @@ enum ApplicationScanner {
         return apps
     }
 
-    static func leftovers(for bundleID: String) -> [ScanItem] {
-        guard !bundleID.isEmpty, bundleID != "sconosciuto" else { return [] }
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let candidates: [(String, RiskLevel, ItemKind)] = [
-            ("Library/Application Support/\(bundleID)", .review, .directory),
-            ("Library/Caches/\(bundleID)", .safe, .cache),
-            ("Library/Preferences/\(bundleID).plist", .review, .file),
-            ("Library/Logs/\(bundleID)", .safe, .log),
-            ("Library/Saved Application State/\(bundleID).savedState", .safe, .cache),
-            ("Library/HTTPStorages/\(bundleID)", .safe, .cache),
-            ("Library/WebKit/\(bundleID)", .safe, .cache),
-            ("Library/Containers/\(bundleID)", .review, .directory)
+    static func isSystemResidue(_ url: URL) -> Bool {
+        systemResiduePaths.contains { SafetyPolicy.isWithin(url, root: URL(fileURLWithPath: $0, isDirectory: true)) }
+    }
+
+    private static func discoverResidueLocations(home: URL) -> [ResidueLocation] {
+        let userLibrary = home.appendingPathComponent("Library", isDirectory: true)
+        let systemLibrary = URL(fileURLWithPath: "/Library", isDirectory: true)
+        let roots: [ResidueRoot] = [
+            ResidueRoot(url: userLibrary.appendingPathComponent("Application Support"), risk: .review, kind: .directory, maxDepth: 2),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Caches"), risk: .safe, kind: .cache, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Logs"), risk: .safe, kind: .log, maxDepth: 2),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Preferences"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Saved Application State"), risk: .safe, kind: .cache, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("HTTPStorages"), risk: .safe, kind: .cache, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("WebKit"), risk: .safe, kind: .cache, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Containers"), risk: .review, kind: .directory, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Group Containers"), risk: .review, kind: .directory, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("Application Scripts"), risk: .review, kind: .directory, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("LaunchAgents"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: userLibrary.appendingPathComponent("LaunchDaemons"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("Application Support"), risk: .review, kind: .directory, maxDepth: 2),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("Caches"), risk: .safe, kind: .cache, maxDepth: 1),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("Logs"), risk: .safe, kind: .log, maxDepth: 2),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("Preferences"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("LaunchAgents"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("LaunchDaemons"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("PrivilegedHelperTools"), risk: .review, kind: .file, maxDepth: 1),
+            ResidueRoot(url: systemLibrary.appendingPathComponent("StartupItems"), risk: .review, kind: .directory, maxDepth: 2)
         ]
-        var items: [ScanItem] = []
-        for (relative, risk, kind) in candidates {
-            let url = home.appendingPathComponent(relative)
-            guard FileTools.exists(url) else { continue }
-            let size = FileTools.size(of: url)
-            if size <= 0 { continue }
-            items.append(
-                ScanItem(
-                    url: url,
-                    name: url.lastPathComponent,
-                    size: size,
-                    category: "Residui app",
-                    detail: url.deletingLastPathComponent().path.replacingOccurrences(of: home.path, with: "~"),
-                    risk: risk,
-                    selected: false,
-                    kind: kind
-                )
-            )
+
+        var found: [ResidueLocation] = []
+        var seen = Set<String>()
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
+        for root in roots where FileTools.isDirectory(root.url) {
+            guard let enumerator = FileManager.default.enumerator(
+                at: root.url,
+                includingPropertiesForKeys: keys,
+                options: [.skipsPackageDescendants]
+            ) else { continue }
+            for case let url as URL in enumerator {
+                if enumerator.level > root.maxDepth {
+                    enumerator.skipDescendants()
+                    continue
+                }
+                guard let values = try? url.resourceValues(forKeys: Set(keys)),
+                      values.isSymbolicLink != true else { continue }
+                if values.isDirectory == true && enumerator.level >= root.maxDepth {
+                    enumerator.skipDescendants()
+                }
+                let path = SafetyPolicy.normalized(url).path
+                if seen.insert(path).inserted {
+                    found.append(ResidueLocation(url: url, risk: root.risk, kind: root.kind))
+                }
+            }
         }
-        items.sort { $0.size > $1.size }
-        return items
+        return found
+    }
+
+    private static func isRelated(_ candidateName: String, to app: AppInfo) -> Bool {
+        let candidate = URL(fileURLWithPath: candidateName).deletingPathExtension().lastPathComponent.lowercased()
+        let bundleID = app.bundleID.lowercased()
+        if bundleID != "sconosciuto" && !bundleID.isEmpty {
+            if candidate == bundleID
+                || candidate.hasPrefix(bundleID + ".")
+                || candidate.hasPrefix(bundleID + "-")
+                || candidate.hasSuffix("." + bundleID) {
+                return true
+            }
+        }
+        let names = [app.name, app.url.deletingPathExtension().lastPathComponent]
+        return names.contains { name in
+            let normalized = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !normalized.isEmpty else { return false }
+            if candidate == normalized { return true }
+            guard candidate.hasPrefix(normalized) else { return false }
+            let suffix = candidate.dropFirst(normalized.count)
+            return suffix.first.map { [" ", "-", "_", ".", "("].contains($0) } ?? false
+        }
     }
 }

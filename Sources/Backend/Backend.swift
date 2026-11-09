@@ -38,6 +38,9 @@ final class Backend {
     private var diskUtilityBusy = false
     private var phone: PhoneSnapshot?
     private var recovery: RecoveryScanResult?
+    private var recoveryTargets: [RecoveryTarget] = []
+    private var recoveryTargetID: String?
+    private var recoveryTargetsRefreshing = false
     private var fileSearchResults: [ScanItem] = []
     private var fileSearchRoot = FileManager.default.homeDirectoryForCurrentUser.path
     private var fileSearchName = ""
@@ -57,7 +60,7 @@ final class Backend {
     private var recoverySource: URL?
     private var recoveryDestination: URL?
     private var recoveryDeep = false
-    private var recoveryMode: RecoveryMode = .trash
+    private var recoveryMode: RecoveryMode = .raw
     private var duplicateMinSize: Int64 = 1_000_000
     private var spaceLensTree: SpaceLensTree?
     private var spaceLensRoot = "/"
@@ -101,6 +104,8 @@ final class Backend {
         let mail = fm.fileExists(atPath: fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mail").path)
         AppLog.write("Permessi: FDA=\(lastPermissionState), Safari=\(safari), Mail=\(mail), Trash=\(PermissionService.canReadTrash)")
         volumes = DiskHealthService.volumes()
+        recoveryTargets = RecoveryService.rawTargets()
+        recoveryTargetID = recoveryTargets.first?.id
         if let savedTree = SpaceLensTree.loadLastScan() {
             spaceLensTree = savedTree
             spaceLensRoot = savedTree.root
@@ -126,8 +131,9 @@ final class Backend {
     func menuBarStatus() -> [String: Any] {
         let memory = PerformanceService.memoryStatus()
         let busiestProcess = PerformanceService.topProcesses(limit: 8).max { $0.cpu < $1.cpu }
-        let bootVolume = volumes.first(where: \.isBoot)
-        let externalVolumes = volumes.filter { !$0.isInternal }.prefix(4).map { volume in
+        let liveVolumes = DiskHealthService.refreshCapacity(volumes)
+        let bootVolume = liveVolumes.first(where: \.isBoot)
+        let externalVolumes = liveVolumes.filter { !$0.isInternal }.prefix(4).map { volume in
             [
                 "name": volume.name,
                 "mountPoint": volume.mountPoint,
@@ -191,6 +197,10 @@ final class Backend {
         ]
     }
 
+    func refreshMenuBarVolumes() {
+        refreshVolumes(announce: false)
+    }
+
     // MARK: - Bridge
 
     func handle(command: String, payload: [String: Any]) {
@@ -252,7 +262,8 @@ final class Backend {
             cancelScan()
         case "clean":
             guard let scope = payload["scope"] as? String, let ids = payload["ids"] as? [String] else { return }
-            clean(scope: scope, ids: ids)
+            let mode = CleanMode(rawValue: payload["mode"] as? String ?? "") ?? .trash
+            clean(scope: scope, ids: ids, mode: mode)
         case "uninstall":
             guard let id = payload["appID"] as? String else { return }
             uninstall(appID: id, includeLeftovers: payload["includeLeftovers"] as? Bool ?? true)
@@ -276,6 +287,15 @@ final class Backend {
             pickRecoverySource(kind: payload["kind"] as? String ?? "folder")
         case "pick-recovery-destination":
             pickRecoveryDestination()
+        case "refresh-recovery-targets":
+            refreshRecoveryTargets()
+        case "set-recovery-target":
+            guard let device = payload["device"] as? String,
+                  recoveryTargets.contains(where: { $0.id == device }) else { return }
+            recoveryTargetID = device
+            recovery = nil
+            recoveryByID.removeAll()
+            sendState()
         case "set-recovery-depth":
             recoveryDeep = payload["deep"] as? Bool ?? false
             sendState()
@@ -606,6 +626,9 @@ final class Backend {
             "recoveryDestination": orNull(recoveryDestination?.path),
             "recoveryDeep": recoveryDeep,
             "recoveryMode": recoveryMode.rawValue,
+            "recoveryTargets": recoveryTargets.map(recoveryTargetJSON),
+            "recoveryTarget": orNull(recoveryTargetID),
+            "recoveryTargetsRefreshing": recoveryTargetsRefreshing,
             "language": uiLanguagePreference,
             "systemLanguage": Locale.preferredLanguages.first ?? Locale.current.identifier,
             "fileSearchRoot": fileSearchRoot,
@@ -1096,6 +1119,19 @@ final class Backend {
         ]
     }
 
+    private func recoveryTargetJSON(_ target: RecoveryTarget) -> [String: Any] {
+        [
+            "id": target.id,
+            "name": target.name,
+            "device": target.device,
+            "mountPoint": target.mountPoint,
+            "size": NSNumber(value: target.size),
+            "fileSystem": target.fileSystem,
+            "internal": target.isInternal,
+            "encrypted": target.isEncrypted
+        ]
+    }
+
     // MARK: - Scansioni
 
     private func scan(_ module: ModuleKind) {
@@ -1416,12 +1452,19 @@ final class Backend {
 
     // MARK: - Pulizia
 
-    private func clean(scope: String, ids: [String]) {
+    private func clean(scope: String, ids: [String], mode: CleanMode = .trash) {
         guard !isCleaning else { return }
         guard !isScanning else { sendToast("Attendi la fine della scansione", style: "warning"); return }
+        if mode == .permanent && !["smart", "junk", "privacy", "large"].contains(scope) {
+            sendToast("L'eliminazione definitiva è disponibile solo per elementi della scansione", style: "warning")
+            return
+        }
         let idSet = Set(ids)
         var items: [ScanItem] = []
         switch scope {
+        case "smart":
+            let candidates = (junk?.groups.flatMap { $0.items } ?? []) + privacyItems + largeFiles
+            items = candidates.filter { idSet.contains($0.id.uuidString) }
         case "junk":
             items = junk?.groups.flatMap { $0.items }.filter { idSet.contains($0.id.uuidString) } ?? []
         case "privacy":
@@ -1455,28 +1498,40 @@ final class Backend {
         default:
             return
         }
-        items = items.filter { !exclusions.isExcluded($0.url) }
+        // The frontend sends only the IDs the user checked. Reflect that explicit
+        // selection here so manually chosen review items (for example browser
+        // history/cookies) are not filtered out by their scan-time default.
+        items = items
+            .filter { !exclusions.isExcluded($0.url) }
+            .map { item in
+                var selectedItem = item
+                selectedItem.selected = true
+                return selectedItem
+            }
         guard !items.isEmpty else {
             sendToast("Gli elementi selezionati sono esclusi dalle tue impostazioni", style: "info")
             return
         }
-        performClean(items: items)
+        performClean(items: items, mode: mode)
     }
 
-    private func performClean(items: [ScanItem]) {
+    private func performClean(items: [ScanItem], mode: CleanMode = .trash) {
         isCleaning = true
         progress = 0
         statusText = "Pulizia in corso"
         sendState()
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
-            let report = CleanerService.clean(items) { p, s in
+            let permanentCandidatePaths = mode == .permanent
+                ? Set(items.map { SafetyPolicy.normalized($0.url).path })
+                : []
+            let report = CleanerService.clean(items, mode: mode, permanentCandidatePaths: permanentCandidatePaths) { p, s in
                 self.sendProgress(p, s)
             }
             DispatchQueue.main.async {
                 self.isCleaning = false
                 self.lastReport = report
-                report.failed.forEach { self.recordFailure(category: "Operazioni", title: "Elemento non spostato nel Cestino", detail: $0.1, path: $0.0) }
+                report.failed.forEach { self.recordFailure(category: "Operazioni", title: "Elemento non rimosso", detail: $0.1, path: $0.0) }
                 self.removeCleaned(report.removedPaths)
                 self.progress = 1
                 self.sendToast(
@@ -1711,6 +1766,27 @@ final class Backend {
 
     // MARK: - Recupero
 
+    private func refreshRecoveryTargets() {
+        guard !recoveryTargetsRefreshing else { return }
+        recoveryTargetsRefreshing = true
+        sendState()
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let targets = RecoveryService.rawTargets()
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.recoveryTargets = targets
+                if let current = self.recoveryTargetID,
+                   targets.contains(where: { $0.id == current }) {
+                    // Keep the user's selected source when it is still mounted.
+                } else {
+                    self.recoveryTargetID = targets.first?.id
+                }
+                self.recoveryTargetsRefreshing = false
+                self.sendState()
+            }
+        }
+    }
+
     private func pickRecoverySource(kind: String) {
         let panel = NSOpenPanel()
         panel.title = kind == "folder" ? "Scegli una cartella o un volume" : "Scegli un'immagine disco"
@@ -1742,19 +1818,30 @@ final class Backend {
     private func scanRecovery(deep: Bool) {
         guard !isScanning, !isCleaning else { return }
         let source = recoverySource
+        let rawTarget = recoveryTargets.first { $0.id == recoveryTargetID }
         if recoveryMode == .image, source == nil {
             sendToast("Scegli prima un'immagine disco", style: "warning")
             pickRecoverySource(kind: "image")
             return
         }
+        if recoveryMode == .raw, rawTarget == nil {
+            refreshRecoveryTargets()
+            sendToast("Collega o seleziona un volume, poi aggiorna l’elenco dei dischi.", style: "warning")
+            return
+        }
+        if recoveryMode == .raw, !PermissionService.hasFullDiskAccess {
+            sendToast("Per leggere il volume grezzo attiva Accesso completo al disco per CleanMyDevice, poi riavvia l’app.", style: "warning")
+            return
+        }
         let mode = recoveryMode
         recoveryDeep = deep
-        beginScan(.recovery, status: "Scansione recupero")
+        beginScan(.recovery, status: mode == .raw ? "Mappatura e scansione del disco" : "Scansione recupero")
         let token = self.token
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
             let result = RecoveryService.scan(
                 source: source,
+                rawTarget: rawTarget,
                 options: RecoveryOptions(mode: mode, deep: deep),
                 progress: { p, s in self.sendProgress(p, s) },
                 isCancelled: { token.isCancelled }
@@ -1763,9 +1850,12 @@ final class Backend {
             DispatchQueue.main.async {
                 self.recovery = result
                 self.rebuildRegistry()
+                let successSummary = mode == .raw
+                    ? "\(result.candidates.count) candidati trovati · verifica i file dopo il recupero"
+                    : "\(result.candidates.count) file eliminati recuperabili"
                 self.finishScan(result.candidates.isEmpty
-                    ? (result.errors.first ?? "Nessun file eliminato recuperabile")
-                    : "\(result.candidates.count) file eliminati recuperabili",
+                    ? (result.errors.first ?? (mode == .raw ? "Nessun candidato ricostruibile" : "Nessun file eliminato recuperabile"))
+                    : successSummary,
                     style: result.candidates.isEmpty ? "warning" : "success")
             }
         }
@@ -1790,10 +1880,39 @@ final class Backend {
         let fallback = recoveryDestination
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop/File recuperati", isDirectory: true)
         let destination = fallback
+        let rawTarget = recoveryTargets.first { $0.id == recoveryTargetID }
+        if candidates.contains(where: { $0.origin == .raw }) && rawTarget == nil {
+            sendToast("Il volume sorgente non è più disponibile. Aggiorna i dischi e ripeti la scansione.", style: "error")
+            return
+        }
         isCleaning = true
         sendState()
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
+            if candidates.allSatisfy({ $0.origin == .raw }), let rawTarget {
+                let outcome = RecoveryService.privilegedRawRecover(
+                    candidates,
+                    target: rawTarget,
+                    to: destination,
+                    progress: { p, s in self.sendProgress(p, s) }
+                )
+                DispatchQueue.main.async {
+                    self.isCleaning = false
+                    self.progress = 1
+                    outcome.errors.forEach {
+                        self.recordFailure(category: "Recupero", title: "File non recuperato", detail: $0)
+                    }
+                    self.sendState()
+                    let complete = outcome.errors.isEmpty && outcome.recovered.count == candidates.count
+                    self.sendToast(
+                        outcome.recovered.isEmpty
+                            ? (outcome.errors.first ?? "Nessun file recuperato")
+                            : "\(outcome.recovered.count) file recuperati · \(ByteFormatter.compact(outcome.bytes)) in \(destination.lastPathComponent)",
+                        style: complete ? "success" : "warning"
+                    )
+                }
+                return
+            }
             var recovered = 0
             var bytes: Int64 = 0
             var failures: [String] = []

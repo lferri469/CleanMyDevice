@@ -9,6 +9,11 @@ if CommandLine.arguments.contains("--scan-cli") {
     exit(SelfTest.scanCLI(json: json) ? 0 : 1)
 }
 
+if let index = CommandLine.arguments.firstIndex(of: "--recovery-raw-cli"),
+   CommandLine.arguments.indices.contains(index + 1) {
+    exit(RecoveryService.runPrivilegedRawCLI(CommandLine.arguments[index + 1]))
+}
+
 let application = NSApplication.shared
 let delegate = AppDelegate()
 application.delegate = delegate

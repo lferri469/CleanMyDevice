@@ -3,7 +3,7 @@ import Foundation
 enum SafetyError: LocalizedError {
     case forbiddenPath(String)
     case outsideAllowedRoots(String)
-    case permanentDeleteRequiresTrash(String)
+    case permanentDeleteRequiresScanSelection(String)
     case rootItself(String)
     case notFound(String)
 
@@ -13,8 +13,8 @@ enum SafetyError: LocalizedError {
             return "Percorso protetto: \(path)"
         case .outsideAllowedRoots(let path):
             return "Percorso fuori dalle aree di pulizia consentite: \(path)"
-        case .permanentDeleteRequiresTrash(let path):
-            return "L'eliminazione definitiva è consentita solo per il Cestino: \(path)"
+        case .permanentDeleteRequiresScanSelection(let path):
+            return "L'eliminazione definitiva richiede un elemento selezionato nella scansione: \(path)"
         case .rootItself(let path):
             return "Non è possibile eliminare la cartella radice: \(path)"
         case .notFound(let path):
@@ -137,13 +137,14 @@ enum SafetyPolicy {
         }
     }
 
-    static func validatePermanentDelete(_ url: URL) throws {
+    static func validatePermanentDelete(_ url: URL, scannedCandidatePaths: Set<String>) throws {
         let resolved = normalized(url)
         guard FileManager.default.fileExists(atPath: resolved.path) else {
             throw SafetyError.notFound(resolved.path)
         }
-        guard isWithin(resolved, root: trash), resolved.path != trash.path else {
-            throw SafetyError.permanentDeleteRequiresTrash(resolved.path)
+        let scannedPaths = Set(scannedCandidatePaths.map { normalized(URL(fileURLWithPath: $0)).path })
+        guard scannedPaths.contains(resolved.path) else {
+            throw SafetyError.permanentDeleteRequiresScanSelection(resolved.path)
         }
         if isForbidden(resolved) { throw SafetyError.forbiddenPath(resolved.path) }
     }

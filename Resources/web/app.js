@@ -683,6 +683,7 @@
           <div class="hero-actions">
             <button class="btn" data-action="scan" data-module="smart" ${S.scanning ? "disabled" : ""}>${ICON("sparkles")} ${S.scanning ? "Scansione in corso…" : "Avvia Smart Scan"}</button>
             <button class="btn secondary" data-action="nav" data-route="junk">Vedi dettagli</button>
+            <button class="btn secondary" data-action="scan" data-module="performance" ${S.scanning ? "disabled" : ""}>${ICON("bolt")} Analizza prestazioni</button>
           </div>
         </div>
       </section>
@@ -711,6 +712,35 @@
   // Smart Scan
   // ------------------------------------------------------------------
 
+  function smartReviewHTML() {
+    const s = S.snap || {};
+    const junkGroups = s.junk?.groups || [];
+    const privacy = privacyGroups();
+    const large = s.large || [];
+    const selected = selectedInfo("smart");
+    const totalSize = scopeItems("smart").reduce((sum, item) => sum + (item.size || 0), 0);
+    const group = (scope, title, explanation, symbol, accent, items, id) => ({
+      id, title, explanation, symbol, accent, items,
+      total: items.reduce((sum, item) => sum + (item.size || 0), 0)
+    });
+    const largeGroups = large.length ? [group("large", "File grandi", "File personali oltre la soglia scelta nello Smart Scan", "drive", "amber", large, "smart-large")] : [];
+    const section = (title, detail, scope, groups) => `<section class="smart-result-section">
+      <div class="section-head"><div><div class="section-title">${esc(title)}</div><div class="section-sub">${esc(detail)}</div></div>
+      <button class="btn ghost small" data-action="nav" data-route="${scope === "junk" ? "junk" : scope === "privacy" ? "privacy" : "largeFiles"}">Apri strumento</button></div>
+      ${groups.length ? `<div class="stack">${groups.map((item) => groupCard(scope, item, true)).join("")}</div>` : `<div class="card empty-inline">${ICON("check")} Nessun elemento trovato in questa sezione.</div>`}
+    </section>`;
+    return `<div class="section-head" id="smart-results"><div><div class="section-title">Risultati dettagliati</div><div class="section-sub">Tutti gli elementi trovati, raggruppati per sezione</div></div>
+      <div class="summary-actions"><button class="btn secondary small" data-action="select-all" data-scope="smart" data-value="true">Seleziona tutto</button><button class="btn ghost small" data-action="select-all" data-scope="smart" data-value="false">Deseleziona</button></div></div>
+      <div class="card summary smart-summary">
+        ${miniRing(totalSize ? selected.size / totalSize : 0, bytes(totalSize), "totali")}
+        <div class="summary-main"><div class="summary-title">${selected.count} selezionati · ${bytes(selected.size)}</div><div class="summary-sub">Cache sicure preselezionate; cronologia e cookie richiedono una tua selezione esplicita.</div></div>
+      </div>
+      ${section("System Junk", `${junkGroups.reduce((sum, item) => sum + (item.items || []).length, 0)} elementi`, "junk", junkGroups)}
+      ${section("Privacy e browser", `${privacy.reduce((sum, item) => sum + (item.items || []).length, 0)} elementi`, "privacy", privacy)}
+      ${section("File grandi", `${large.length} elementi`, "large", largeGroups)}
+      ${cleanupActionBar("smart")}`;
+  }
+
   function renderSmart() {
     const s = S.snap;
     const reclaim = smartReclaimable();
@@ -724,16 +754,6 @@
       <div style="font-size:11.5px;font-weight:650;margin-top:2px">${esc(title)}</div>
       <div class="module-detail">${esc(detail)}</div>
     </div>`;
-
-    const junk = s.junk;
-    const recs = junk?.groups?.slice(0, 4).map((g) => `
-      <button class="row" data-action="nav" data-route="junk" style="width:100%;border:0;background:rgba(255,255,255,.52);text-align:left;margin-bottom:2px">
-        <span class="icon-tile sm tint-${g.accent || "violet"}">${ICON(g.symbol || "folder")}</span>
-        <span class="row-main"><span class="row-name">${esc(g.title)}</span><span class="row-detail">${esc(g.explanation)}</span></span>
-        ${(g.items || []).filter((x) => S.selected.junk.has(x.id)).length ? statusPill(`${(g.items || []).filter((x) => S.selected.junk.has(x.id)).length} selezionati`, "mint") : ""}
-        <span class="row-size">${bytes(groupBytes(g))}</span>
-        ${ICON("chevron-right")}
-      </button>`).join("") || "";
 
     const checklist = `<div class="card pad">
       <div class="section-title">Cosa controlla Smart Scan</div>
@@ -751,7 +771,7 @@
           <h2>${S.scanning ? "Un attimo di pazienza." : (s.lastScan ? "Il quadro è pronto." : "Iniziamo da qui.")}</h2>
           <p>${S.scanning ? "Sto leggendo cache, file grandi, dati dei browser e persistenza. Puoi annullare in qualsiasi momento." : "Smart Scan combina System Junk, file grandi, privacy e controllo malware in un'unica analisi non distruttiva."}</p>
           <div class="hero-actions">
-            ${!S.scanning && s.lastScan ? `<button class="btn" data-action="nav" data-route="junk">${ICON("trash")} Pulisci file temporanei</button><button class="btn secondary" data-action="nav" data-route="privacy">Controlla privacy</button>` : ""}
+            ${!S.scanning && s.lastScan ? `<button class="btn" data-action="smart-results">${ICON("list")} Rivedi risultati</button>` : ""}
             ${!S.scanning && !s.lastScan ? `<button class="btn" data-action="scan" data-module="smart">${ICON("sparkles")} Avvia Smart Scan</button>` : ""}
           </div>
           ${s.lastScan ? `<div class="dotline">${ICON("clock")} Ultima scansione: ${esc(dateFull(s.lastScan))}</div>` : ""}
@@ -762,7 +782,7 @@
         ${stat("drive", "amber", s.large ? String(s.large.length) : "—", "File grandi", "Oltre 500 MB nello Smart Scan")}
         ${stat("eye", "mint", s.privacy ? bytes(s.privacy.reduce((a, x) => a + x.size, 0)) : "—", "Privacy", "Browser e recenti")}
       </div>
-      ${recs ? `<div class="section-head"><div><div class="section-title">Pulizia consigliata</div><div class="section-sub">Le categorie più pesanti, già selezionate quando sicure</div></div><button class="btn ghost" data-action="nav" data-route="junk">Apri System Junk</button></div><div class="stack" style="margin-bottom:16px">${recs}</div>` : ""}
+      ${s.lastScan ? smartReviewHTML() : ""}
       ${!s.lastScan && !S.scanning ? checklist : ""}`;
   }
 
@@ -772,6 +792,7 @@
 
   function scopeItems(scope) {
     const s = S.snap || {};
+    if (scope === "smart") return [...scopeItems("junk"), ...scopeItems("privacy"), ...scopeItems("large")];
     if (scope === "junk") return (s.junk?.groups || []).flatMap((g) => g.items || []);
     if (scope === "privacy") return s.privacy || [];
     if (scope === "large") return s.large || [];
@@ -816,7 +837,9 @@
 
   function selectedInfo(scope) {
     const all = scopeItems(scope);
-    const sel = all.filter((x) => S.selected[scope].has(x.id));
+    const sel = scope === "smart"
+      ? ["junk", "privacy", "large"].flatMap((part) => scopeItems(part).filter((x) => S.selected[part].has(x.id)))
+      : all.filter((x) => S.selected[scope].has(x.id));
     return {
       count: sel.length,
       size: sel.reduce((a, x) => a + (x.size || 0), 0),
@@ -836,6 +859,20 @@
     </div>`;
   }
 
+  function cleanupActionBar(scope) {
+    const info = selectedInfo(scope);
+    if (!info.count) return "";
+    const onlyTrashItems = info.items.every((item) => item.permanent);
+    return `<div class="action-bar cleanup-action-bar">
+      <span class="icon-tile sm tint-${onlyTrashItems ? "danger" : "violet"}">${ICON(onlyTrashItems ? "trash" : "sparkles")}</span>
+      <div class="action-info"><div class="action-count">${info.count} selezionati</div><div class="action-size">${bytes(info.size)}</div></div>
+      <div class="cleanup-actions">
+        ${onlyTrashItems ? "" : `<button class="btn secondary" data-action="clean-open" data-scope="${scope}" data-mode="trash">Sposta nel Cestino</button>`}
+        <button class="btn danger" data-action="clean-open" data-scope="${scope}" data-mode="permanent">Elimina definitivamente</button>
+      </div>
+    </div>`;
+  }
+
   function toggleRow(scope, id) {
     const set = S.selected[scope];
     if (set.has(id)) set.delete(id); else set.add(id);
@@ -843,10 +880,13 @@
   }
 
   function selectAll(scope, value) {
-    const set = S.selected[scope];
-    const items = scopeItems(scope).filter((x) => x.selectable !== false);
-    if (value) items.forEach((x) => set.add(x.id));
-    else items.forEach((x) => set.delete(x.id));
+    const scopes = scope === "smart" ? ["junk", "privacy", "large"] : [scope];
+    for (const part of scopes) {
+      const set = S.selected[part];
+      const items = scopeItems(part).filter((x) => x.selectable !== false);
+      if (value) items.forEach((x) => set.add(x.id));
+      else items.forEach((x) => set.delete(x.id));
+    }
     render();
   }
 
@@ -890,23 +930,26 @@
     const checked = S.selected[scope].has(item.id);
     const [ic, tint] = fileVisual(item);
     const selectable = item.selectable !== false;
+    const rowDetail = [item.detail, item.path].filter(Boolean).join(" · ");
     return `<div class="row">
       ${showCheck ? `<button class="check ${checked ? "on" : ""}" ${selectable ? "" : "disabled"} data-action="toggle" data-scope="${scope}" data-id="${enc(item.id)}" aria-label="Seleziona"></button>` : `<span style="width:20px"></span>`}
       <span class="file-ico ${tint}">${ICON(ic)}</span>
       <span class="row-main">
-        <span class="row-name"><span class="name">${esc(item.name)}</span>${riskPill(item)}</span>
-        <span class="row-detail">${esc(item.detail || item.path || "")}</span>
+        <span class="row-name"><span class="name">${esc(item.name)}</span>${item.advice ? adviceBadges(item.advice) : riskPill(item)}</span>
+        <span class="row-detail" title="${esc(item.path || "")}">${esc(rowDetail)}</span>
+        ${item.advice ? adviceReason(item.advice) : ""}
       </span>
       <span class="row-size">${bytes(item.size)}</span>
       <button class="icon-btn row-action" data-action="reveal" data-path="${enc(item.path || "")}" title="Mostra nel Finder" style="border:0;background:transparent;width:26px;height:26px">${ICON("folder")}</button>
     </div>`;
   }
 
-  function groupCard(scope, group) {
+  function groupCard(scope, group, showAll = false) {
     const items = group.items || [];
     const total = group.total != null ? group.total : items.reduce((a, x) => a + (x.size || 0), 0);
-    const expanded = S.expanded.has(group.id);
-    const visible = expanded ? items : items.slice(0, 6);
+    const expandKey = `${scope}:${group.id}`;
+    const expanded = S.expanded.has(expandKey);
+    const visible = expanded || showAll ? items : items.slice(0, 6);
     const selected = items.filter((x) => S.selected[scope].has(x.id)).length;
     const selectable = items.filter((x) => x.selectable !== false).length;
     const all = selectable > 0 && selected === selectable;
@@ -921,7 +964,7 @@
         <button class="btn ghost" data-action="group-select" data-scope="${scope}" data-group="${esc(group.id)}">${all ? "Deseleziona" : "Seleziona"}</button>
       </div>
       <div class="group-body">${visible.map((item) => itemRow(scope, item)).join("")}</div>
-      ${items.length > 6 ? `<button class="group-more" data-action="expand" data-group="${esc(group.id)}">${expanded ? "Mostra meno" : `Mostra altri ${items.length - 6}`} ${ICON(expanded ? "chevron-down" : "chevron-right")}</button>` : ""}
+      ${items.length > 6 && !showAll ? `<button class="group-more" data-action="expand" data-group="${esc(expandKey)}">${expanded ? "Mostra meno" : `Mostra altri ${items.length - 6}`} ${ICON(expanded ? "chevron-down" : "chevron-right")}</button>` : ""}
     </div>`;
   }
 
@@ -953,7 +996,7 @@
       </div>
       <div class="stack">${(junk.groups || []).map((g) => groupCard("junk", g)).join("")}</div>
       ${(junk.groups || []).length === 0 ? emptyState("check", "Tutto pulito", "Non ho trovato file temporanei da rimuovere nelle aree consentite.", `<button class="btn secondary" data-action="scan" data-module="junk">Ripeti scansione</button>`, "mint") : ""}
-      ${actionBar("junk", "Pulisci selezionati")}`;
+      ${cleanupActionBar("junk")}`;
     }
     return `${pageHead("Pulizia", "System Junk", "Cache, log, cestino e dati sviluppatore: decidi tu cosa eliminare.", scanButton("junk"))}${permissionBanner()}${body}`;
   }
@@ -1019,7 +1062,7 @@
         </div></div>
       </div>
       <div class="card list-card">${visible.map(largeRow).join("") || `<div class="row"><span class="summary-sub">Nessun file in questa categoria.</span></div>`}</div>
-      ${actionBar("large", "Sposta nel Cestino")}`;
+      ${cleanupActionBar("large")}`;
     }
     return `${pageHead("Spazio", "File grandi", "Ogni file è classificato: di sistema o tuo, e se conviene rimuoverlo.", scanButton("largeFiles"))}${body}`;
   }
@@ -1130,7 +1173,7 @@
       </div></div>
       <div class="filter-row"><span class="filter-label">File da</span><div class="chips">
         ${sizes.map(([v, l]) => chip(`≥ ${l}`, Number(s.duplicateMinSize || 1000000) === v, "dup-min", `data-size="${v}"`)).join("")}
-      </div><span class="summary-sub" style="margin-left:6px">Tutti i tipi di file. Esclusi solo l'interno di app, librerie Foto/Musica e ~/Library.</span></div>
+      </div><span class="summary-sub" style="margin-left:6px">Scansione diretta anche dei file non indicizzati. Esclusi l'interno di app, librerie Foto/Musica e ~/Library.</span></div>
     </div>`;
   }
 
@@ -1151,7 +1194,7 @@
         ${miniRing(wasted ? info.size / wasted : 0, bytes(wasted), "recuperabili")}
         <div class="summary-main">
           <div class="summary-title">${groups.length} gruppi · ${bytes(wasted)} duplicati</div>
-          <div class="summary-sub">In ogni gruppo conservo la copia più importante (sistema, app o cartelle personali; a parità la più vecchia). File oltre 64 MB: verifica campionata (primi/ultimi 1 MB).</div>
+          <div class="summary-sub">In ogni gruppo conservo la copia più importante (sistema, app o cartelle personali; a parità la più vecchia). Ogni duplicato viene confermato confrontando il contenuto completo.</div>
         </div>
         <div class="summary-actions"><button class="btn secondary small" data-action="dup-select-visible">Seleziona copie consigliate</button></div>
       </div>
@@ -1644,7 +1687,7 @@
       </div>
       <div class="banner blue">${ICON("info")}<div>Le cronologie e i cookie sono dati personali: eliminarli è irreversibile. Chiudi il browser prima di procedere.</div></div>
       <div class="stack">${privacyGroups().map((g) => groupCard("privacy", g)).join("")}</div>
-      ${actionBar("privacy", "Rimuovi selezionati")}`;
+      ${cleanupActionBar("privacy")}`;
     }
     return `${pageHead("Protezione", "Privacy", "Cache, cronologie e attività dei browser. Seleziona solo ciò che vuoi rimuovere.", scanButton("privacy"))}${body}`;
   }
@@ -1913,14 +1956,18 @@
     const r = s.recovery;
     const mode = s.recoveryMode || "trash";
     const dest = s.recoveryDestination;
+    const recoveryTargets = s.recoveryTargets || [];
+    const recoveryTarget = recoveryTargets.find((target) => target.id === s.recoveryTarget);
     const modes = [
+      ["raw", "drive", "Disco / SSD", "Cerca contenuti ricostruibili nei blocchi non associati ai file correnti."],
       ["trash", "trash", "Cestino", "File eliminati ancora nel Cestino di tutti i dischi: nome, tipo e contenuto intatti."],
       ["backup", "clock-arrow", "Eliminati dal disco", "File cancellati definitivamente ma presenti nell'ultimo backup Time Machine o snapshot APFS."],
-      ["image", "drive", "Immagine disco", "Avanzato: ricostruisce foto, PDF, video e archivi da un'immagine .dmg/.img/.iso."]
+      ["image", "drive", "Immagine disco", "Ricostruisce file riconosciuti da un'immagine .dmg/.img/.iso."]
     ];
     let body = `${progressCard("recovery")}
       ${mode === "trash" && !s.permission ? `<div class="banner amber" style="margin-bottom:12px">${ICON("lock")}<div><b>Accesso al Cestino limitato.</b> Avviando la ricerca, macOS può chiedere la password amministratore per riprovare. Se alcune cartelle restano bloccate, attiva Accesso completo al disco e riavvia l’app. <button class="btn ghost" data-action="open-fda" style="margin-left:6px">Apri Accesso completo</button></div></div>` : ""}
-      <div class="grid-3" style="margin-bottom:14px">${modes.map(([key, icon, title, desc]) => `
+      ${mode === "raw" ? `<div class="banner amber" style="margin-bottom:12px">${ICON("warning")}<div><b>Scansione grezza in sola lettura.</b> Richiede sia Accesso completo al disco sia l’autorizzazione amministratore di macOS: sono permessi distinti. ${!s.permission ? `Attiva Accesso completo al disco per CleanMyDevice in Impostazioni di Sistema, poi riavvia l’app. <button class="btn ghost" data-action="open-fda" style="margin-left:6px">Apri permessi</button><button class="btn ghost" data-action="relaunch" style="margin-left:4px">Riavvia app</button><br>` : ""}La mappatura esclude i blocchi dei file attuali che il file system consente di identificare; firme residue e metadati possono produrre candidati da verificare. Salva sempre su un disco fisico diverso.</div></div>` : ""}
+      <div class="grid-4 recovery-modes" style="margin-bottom:14px">${modes.map(([key, icon, title, desc]) => `
         <button class="card pad mode-card ${mode === key ? "on" : ""}" data-action="rec-mode" data-mode="${key}" style="text-align:left;cursor:pointer;border:${mode === key ? "2px solid #7c5cfc" : "1px solid transparent"}">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="icon-tile sm tint-violet">${ICON(icon)}</span><b style="font-size:14px">${title}</b></div>
           <div class="summary-sub">${desc}</div>
@@ -1928,12 +1975,13 @@
       </div>
       <div class="card pad" style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:650">${mode === "image" ? (s.recoverySource ? esc(s.recoverySource.split("/").pop()) : "Nessuna immagine selezionata") : mode === "trash" ? "Cestino di Macintosh HD e dei dischi esterni" : "Time Machine / snapshot APFS locale"}</div>
+          <div style="font-size:13px;font-weight:650">${mode === "image" ? (s.recoverySource ? esc(s.recoverySource.split("/").pop()) : "Nessuna immagine selezionata") : mode === "trash" ? "Cestino di Macintosh HD e dei dischi esterni" : mode === "backup" ? "Time Machine / snapshot APFS locale" : (recoveryTarget ? `${esc(recoveryTarget.name)} · ${esc(recoveryTarget.fileSystem)} · ${bytes(recoveryTarget.size)}` : "Nessun volume montato disponibile")}</div>
           <div class="summary-sub">Destinazione: ${dest ? esc(dest.replace(/^.*?\/Users\/[^/]+/, "~")) : "da scegliere (consigliato un disco diverso dalla sorgente)"}</div>
         </div>
+        ${mode === "raw" ? `<div class="recovery-target-picker"><select data-input="recovery-target" aria-label="Volume da recuperare" ${recoveryTargets.length ? "" : "disabled"}>${recoveryTargets.length ? recoveryTargets.map((target) => `<option value="${esc(target.id)}" ${target.id === s.recoveryTarget ? "selected" : ""}>${esc(target.name)} · ${esc(target.fileSystem)}${target.encrypted ? " · cifrato" : ""}</option>`).join("") : `<option>Nessun volume disponibile</option>`}</select><button class="btn ghost small" data-action="refresh-recovery-targets" title="Aggiorna volumi" ${s.recoveryTargetsRefreshing ? "disabled" : ""}>${s.recoveryTargetsRefreshing ? "Aggiorno…" : "Aggiorna"}</button></div>` : ""}
         ${mode === "image" ? `<button class="btn secondary small" data-action="pick-source" data-kind="image">${ICON("drive")} Scegli immagine</button>` : ""}
         <button class="btn secondary small" data-action="pick-dest">${ICON("folder")} Destinazione</button>
-        <button class="btn small" data-action="recovery-scan" ${S.scanning || (mode === "image" && !s.recoverySource) ? "disabled" : ""}>${ICON("search")} ${r ? "Cerca di nuovo" : "Cerca file eliminati"}</button>
+        <button class="btn small" data-action="recovery-scan" ${S.scanning || (mode === "image" && !s.recoverySource) || (mode === "raw" && (!recoveryTarget || !s.permission)) ? "disabled" : ""}>${ICON("search")} ${r ? "Cerca di nuovo" : mode === "raw" ? "Cerca file cancellati" : "Cerca file eliminati"}</button>
       </div>`;
 
     if (r) {
@@ -1945,7 +1993,7 @@
       const errors = (r.errors || []).map((e) => `<div class="banner amber" style="margin-bottom:10px">${ICON("info")}<div>${esc(e)}${accessProblem ? ` <button class="btn ghost" data-action="open-fda" style="margin-left:6px">Apri Accesso completo</button>` : ""}</div></div>`).join("");
       body += errors;
       if (!all.length) {
-        body += emptyState("search", "Nessun file eliminato recuperabile", accessProblem ? "Non ho potuto leggere uno o più Cestini. Concedi Accesso completo al disco e ripeti la ricerca." : mode === "trash" ? "Il Cestino è vuoto su tutti i dischi." : mode === "backup" ? "Collega il disco di Time Machine e riprova." : "Nell'immagine non ci sono file integri.", "", "violet");
+        body += emptyState("search", mode === "raw" ? "Nessun candidato trovato" : "Nessun file eliminato recuperabile", accessProblem ? "Non ho potuto leggere uno o più Cestini. Concedi Accesso completo al disco e ripeti la ricerca." : mode === "trash" ? "Il Cestino è vuoto su tutti i dischi." : mode === "backup" ? "Collega il disco di Time Machine e riprova." : mode === "raw" ? "Non ho trovato firme integre nei blocchi analizzati. TRIM, sovrascrittura, cifratura o frammentazione possono aver reso i dati irrecuperabili." : "Nell'immagine non ci sono file integri.", "", "violet");
       } else {
         body += `<div class="card filters">
           <div class="filter-row"><span class="filter-label">Tipologia</span><div class="chips">
@@ -1959,7 +2007,7 @@
           </div>
           <div class="filter-row"><span class="filter-label">Nome</span><input class="filter-input" data-input="rec-q" placeholder="Cerca per nome o estensione (es. jpg)" value="${esc(S.rec.q)}"></div>
         </div>
-        <div class="section-head"><div><div class="section-title">${visible.length} di ${all.length} file recuperabili · ${bytes(visible.reduce((a, c) => a + (c.size || 0), 0))}</div><div class="section-sub">${mode === "trash" ? "Il ripristino sposta il file fuori dal Cestino" : mode === "backup" ? "Il recupero copia il file dal backup, che resta intatto" : "Nome originale non disponibile: il file è ricostruito dal contenuto"}</div></div>
+        <div class="section-head"><div><div class="section-title">${visible.length} di ${all.length} ${mode === "raw" ? "candidati trovati" : "file recuperabili"} · ${bytes(visible.reduce((a, c) => a + (c.size || 0), 0))}</div><div class="section-sub">${mode === "trash" ? "Il ripristino sposta il file fuori dal Cestino" : mode === "backup" ? "Il recupero copia il file dal backup, che resta intatto" : mode === "raw" ? "Contenuti ricostruiti per firma: il nome originale non è disponibile e l’integrità va verificata" : "Nome originale non disponibile: il file è ricostruito dal contenuto"}</div></div>
           <button class="btn ghost" data-action="rec-select-visible">${info.count && info.count === visible.length ? "Deseleziona" : "Seleziona visibili"}</button></div>
         <div class="card group"><div class="group-body">${visible.slice(0, S.rec.limit).map((c) => `<div class="row">
           <button class="check ${S.selected.recovery.has(c.id) ? "on" : ""}" data-action="toggle" data-scope="recovery" data-id="${esc(c.id)}"></button>
@@ -1969,21 +2017,21 @@
             <span class="row-detail">${esc(c.categoryTitle)} · ${c.date ? esc(new Date(c.date).toLocaleString(UI_LOCALE, { dateStyle: "medium", timeStyle: "short" })) : "data sconosciuta"} · ${esc(c.originalPath ? "da " + c.originalPath.replace(/^.*?\/Users\/[^/]+/, "~").replace(/\/[^/]*$/, "") : c.note)}</span>
           </span>
           <span class="row-size">${bytes(c.size)}</span>
-          <button class="icon-btn row-action" data-action="reveal" data-path="${enc(c.source)}" style="border:0;background:transparent;width:26px;height:26px">${ICON("folder")}</button>
+          ${mode === "raw" ? "" : `<button class="icon-btn row-action" data-action="reveal" data-path="${enc(c.source)}" style="border:0;background:transparent;width:26px;height:26px">${ICON("folder")}</button>`}
         </div>`).join("") || `<div class="row"><span class="summary-sub">Nessun file corrisponde ai filtri.</span></div>`}</div></div>
         ${visible.length > S.rec.limit ? `<div class="more-row"><button class="btn secondary small" data-action="rec-more">Mostra altri ${Math.min(200, visible.length - S.rec.limit)}</button></div>` : ""}`;
       }
     } else if (!S.scanning) {
-      body += emptyState("recovery", "Recupera i file eliminati", "Scegli dove cercare e premi Cerca file eliminati. Vengono mostrati solo i file che è davvero possibile recuperare, con nome e tipologia.", `<button class="btn" data-action="recovery-scan">${ICON("search")} Cerca file eliminati</button>`, "violet");
+      body += emptyState("recovery", mode === "raw" ? "Cerca contenuti rimasti sul disco" : "Recupera i file eliminati", mode === "raw" ? "Scegli il volume che conteneva i file. La scansione legge il disco senza modificarlo e cerca firme ricostruibili; non può garantire che i dati non siano stati sovrascritti o rimossi da TRIM." : "Scegli dove cercare e premi Cerca file eliminati. Vengono mostrati solo i file che è davvero possibile recuperare, con nome e tipologia.", `<button class="btn" data-action="recovery-scan" ${mode === "raw" && !s.permission ? "disabled" : ""}>${ICON("search")} ${mode === "raw" ? "Cerca file cancellati" : "Cerca file eliminati"}</button>`, "violet");
     }
 
     body += `<div class="card pad" style="margin-top:14px">
-      <div class="dotline" style="align-items:flex-start">${ICON("warning")}<div><b style="color:var(--text)">Cosa è recuperabile</b><br>Sui Mac con SSD (APFS + TRIM) un file svuotato dal Cestino viene azzerato fisicamente: si può recuperare solo da un backup Time Machine o da uno snapshot. Per schede SD e chiavette USB crea un'immagine con Utility Disco e analizzala in "Immagine disco".</div></div>
+      <div class="dotline" style="align-items:flex-start">${ICON("warning")}<div><b style="color:var(--text)">Cosa è recuperabile</b><br>${mode === "raw" ? "La scansione cerca JPEG, PNG, GIF, PDF, MP4, ZIP e database SQLite nei blocchi non associati ai file attuali. Metadati e residui possono generare candidati non validi; file frammentati e formati non riconosciuti potrebbero non essere ricostruiti. APFS cifrato e SSD con TRIM possono impedire il recupero. I nomi originali non sono disponibili." : "Su SSD/APFS macOS può liberare i blocchi dopo lo svuotamento del Cestino; quando il dispositivo li ha già cancellati, il recupero software non è possibile. Prova anche Time Machine o gli snapshot locali."}</div></div>
     </div>`;
     const selectedRecovery = selectedInfo("recovery");
     const restoreBtn = mode === "trash" && selectedRecovery.count && selectedRecovery.items.every((item) => !!item.originalPath)
       ? `<button class="btn secondary" data-action="recovery-restore-original" style="margin-right:8px">${ICON("clock-arrow")} Rimetti al suo posto</button>` : "";
-    return `${pageHead("Strumenti", "Recupero file", "Solo file eliminati e realmente recuperabili, con nome, tipologia e data.", "")}${body}${actionBar("recovery", "Recupera selezionati", "recovery-recover", restoreBtn)}`;
+    return `${pageHead("Strumenti", "Recupero file", "Recupera anche file rimossi dal Cestino, se i relativi blocchi sono ancora leggibili.", "")}${body}${actionBar("recovery", "Recupera selezionati", "recovery-recover", restoreBtn)}`;
   }
 
 
@@ -2128,6 +2176,7 @@
 
   function adviceFor(scope, id) {
     if (scope === "large") return (S.snap.large || []).find((x) => x.id === id)?.advice;
+    if (scope === "smart") return (S.snap.large || []).find((x) => x.id === id)?.advice;
     if (scope === "duplicates") {
       for (const g of S.snap.duplicates || []) { const f = (g.files || []).find((x) => x.path === id); if (f) return f.advice; }
     }
@@ -2141,21 +2190,22 @@
     return `<div class="modal-warning">${ICON("warning")}<div>${avoid ? `<b>${avoid} file "Meglio evitare"</b> (sistema, app o database): rimuoverli può far smettere di funzionare un programma. ` : ""}${review ? `${review} file "Da valutare": controlla di non averne bisogno.` : ""}</div></div>`;
   }
 
-  function openCleanModal(scope) {
+  function openCleanModal(scope, requestedMode = "trash") {
     const info = selectedInfo(scope);
     if (!info.count) { showToast("Seleziona almeno un elemento", "info"); return; }
-    const permanent = info.permanent;
+    const permanent = requestedMode === "permanent" || info.items.every((item) => item.permanent);
+    const trashCount = info.items.filter((item) => item.permanent).length;
     const title = permanent ? "Eliminare definitivamente?" : "Spostare nel Cestino?";
     const message = permanent
-      ? `${info.count} elementi (${bytes(info.size)}) verranno eliminati definitivamente. Questa azione non può essere annullata.`
-      : `${info.count} elementi (${bytes(info.size)}) verranno spostati nel Cestino. Potrai ripristinarli da Finder.`;
-    const list = info.items.slice(0, 6).map((x) => `<div class="row"><span class="file-ico violet">${ICON("doc")}</span><span class="row-main"><span class="row-name"><span class="name">${esc(x.name)}</span></span><span class="row-detail">${esc(x.path || "")}</span></span><span class="row-size">${bytes(x.size)}</span></div>`).join("");
+      ? `${info.count} elementi (${bytes(info.size)}) verranno eliminati definitivamente. Non sarà possibile recuperarli.`
+      : `${info.count} elementi (${bytes(info.size)}) verranno spostati nel Cestino e potranno essere ripristinati da Finder.`;
+    const list = info.items.map((x) => `<div class="row"><span class="file-ico ${x.kind === "browserData" ? "mint" : "violet"}">${ICON(x.kind === "browserData" ? "eye" : "doc")}</span><span class="row-main"><span class="row-name"><span class="name">${esc(x.name)}</span>${x.permanent ? statusPill("Già nel Cestino", "danger") : ""}</span><span class="row-detail">${esc(x.path || "")}</span></span><span class="row-size">${bytes(x.size)}</span></div>`).join("");
     openModal(`<h3>${esc(title)}</h3><p>${esc(message)}</p>
-      ${info.items.length > 6 ? `<div class="summary-sub" style="margin-top:8px">e altri ${info.items.length - 6} elementi…</div>` : ""}
       <div class="modal-list">${list}</div>
-      ${permanent ? `<div class="modal-warning">${ICON("warning")}<div>Il Cestino viene svuotato definitivamente: non sarà possibile recuperare questi file.</div></div>` : ""}
+      ${permanent ? `<div class="modal-warning">${ICON("warning")}<div>Questa eliminazione è irreversibile. Controlla l'elenco prima di confermare.</div></div>` : trashCount ? `<div class="modal-warning">${ICON("warning")}<div>${trashCount} elementi sono già nel Cestino e verranno eliminati definitivamente; gli altri saranno spostati nel Cestino.</div></div>` : ""}
+      ${info.items.some((item) => item.kind === "browserData") ? `<div class="banner blue">${ICON("info")}<div>La selezione include cronologia o cookie. I browser dovrebbero essere chiusi prima della pulizia.</div></div>` : ""}
       ${riskyWarning(scope, info)}
-      <div class="modal-actions"><button class="btn secondary" data-action="modal-close">Annulla</button><button class="btn ${permanent ? "danger" : ""}" data-action="clean-confirm" data-scope="${scope}">${esc(permanent ? "Elimina definitivamente" : "Sposta nel Cestino")}</button></div>`);
+      <div class="modal-actions"><button class="btn secondary" data-action="modal-close">Annulla</button><button class="btn ${permanent ? "danger" : ""}" data-action="clean-confirm" data-scope="${scope}" data-mode="${permanent ? "permanent" : "trash"}">${esc(permanent ? "Elimina definitivamente" : "Sposta nel Cestino")}</button></div>`);
   }
 
   function openUninstallModal(id) {
@@ -2166,6 +2216,8 @@
       <p>L'app (${bytes(app.size)}) verrà spostata nel Cestino. Puoi ripristinarla da Finder.</p>
       ${leftovers.length ? `<label class="modal-check"><input type="checkbox" id="uninstall-leftovers" checked><span><b>Rimuovi anche i residui</b><span>${leftovers.length} elementi · ${bytes(app.leftoversSize)}</span></span></label>` : ""}
       ${leftovers.length ? `<div class="modal-list">${leftovers.map((l) => `<div class="row"><span class="file-ico amber">${ICON("folder")}</span><span class="row-main"><span class="row-name"><span class="name">${esc(l.name)}</span></span><span class="row-detail">${esc(l.path)}</span></span><span class="row-size">${bytes(l.size)}</span></div>`).join("")}</div>` : ""}
+      ${leftovers.length ? `<p class="summary-sub">Mostro i residui associati in modo univoco nei percorsi standard; i componenti condivisi con altre app vengono lasciati intatti.</p>` : ""}
+      ${app.path?.startsWith("/Applications/") || leftovers.some((item) => item.path?.startsWith("/Library/")) ? `<div class="banner amber">macOS può chiedere la password amministratore per spostare app o residui di sistema nel Cestino. L'autorizzazione riguarda solo gli elementi selezionati e la password non viene salvata.</div>` : ""}
       <div class="modal-actions"><button class="btn secondary" data-action="modal-close">Annulla</button><button class="btn danger" data-action="uninstall-confirm" data-id="${esc(app.id)}">Disinstalla</button></div>`);
   }
 
@@ -2314,6 +2366,8 @@
         ? (S.snap.junk?.groups || []).find((g) => String(g.id) === groupId)?.items || []
         : scope === "privacy"
           ? (S.snap.privacy || []).filter((x) => x.category === groupId)
+          : scope === "large"
+            ? (S.snap.large || [])
           : scope === "duplicates"
             ? (S.snap.duplicates || []).find((g) => String(g.id) === groupId)?.files.filter((f) => f.path !== (S.snap.duplicates || []).find((x) => String(x.id) === groupId)?.keep && f.advice?.verdict === "recommended").map((f) => ({ id: f.path })) || []
             : [];
@@ -2331,12 +2385,17 @@
       render();
       return;
     }
-    if (action === "clean-open") { openCleanModal(el.dataset.scope); return; }
+    if (action === "clean-open") { openCleanModal(el.dataset.scope, el.dataset.mode || "trash"); return; }
+    if (action === "smart-results") {
+      document.querySelector("#smart-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     if (action === "clean-confirm") {
       const scope = el.dataset.scope;
+      const mode = el.dataset.mode || "trash";
       const info = selectedInfo(scope);
       closeModal();
-      if (info.count) send("clean", { scope, ids: info.items.map((x) => x.id) });
+      if (info.count) send("clean", { scope, ids: info.items.map((x) => x.id), mode });
       return;
     }
     if (action === "uninstall-open") { openUninstallModal(el.dataset.id); return; }
@@ -2466,6 +2525,7 @@
       return;
     }
     if (action === "pick-source") { send("pick-recovery-source", { kind: el.dataset.kind || "folder" }); return; }
+    if (action === "refresh-recovery-targets") { send("refresh-recovery-targets"); return; }
     if (action === "set-depth") { send("set-recovery-depth", { deep: el.dataset.deep === "true" }); return; }
     if (action === "recovery-scan") { send("recovery-scan", { deep: S.snap?.recoveryDeep || false }); return; }
     if (action === "pick-dest") { send("pick-recovery-destination"); return; }
@@ -2547,7 +2607,10 @@
 
   document.addEventListener("change", (event) => {
     const key = event.target.dataset?.input;
-    if (key === "du-disk") {
+    if (key === "recovery-target") {
+      S.selected.recovery.clear();
+      send("set-recovery-target", { device: event.target.value });
+    } else if (key === "du-disk") {
       S.diskUtility.device = event.target.value;
     } else if (key === "du-partition-count") {
       S.diskUtility.partitionCount = Number(event.target.value) || 2;

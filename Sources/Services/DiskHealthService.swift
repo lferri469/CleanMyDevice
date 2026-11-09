@@ -2,6 +2,31 @@ import Foundation
 import AppKit
 
 enum DiskHealthService {
+    /// Refresh only capacity values from mounted-volume resource keys. This is
+    /// cheap enough for the menu bar and avoids rerunning diskutil on every tick.
+    static func refreshCapacity(_ volumes: [VolumeInfo]) -> [VolumeInfo] {
+        volumes.map { volume in
+            let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
+            guard let values = try? url.resourceValues(forKeys: [
+                .volumeTotalCapacityKey,
+                .volumeAvailableCapacityKey,
+                .volumeAvailableCapacityForImportantUsageKey
+            ]) else { return volume }
+
+            var updated = volume
+            if let total = values.volumeTotalCapacity, total > 0 {
+                updated.total = Int64(total)
+            }
+            if let free = values.volumeAvailableCapacity {
+                updated.free = max(0, Int64(free))
+            }
+            if let important = values.volumeAvailableCapacityForImportantUsage {
+                updated.purgeable = max(0, Int64(important) - updated.free)
+            }
+            return updated
+        }
+    }
+
     static func volumes() -> [VolumeInfo] {
         let keys: [URLResourceKey] = [
             .volumeNameKey,

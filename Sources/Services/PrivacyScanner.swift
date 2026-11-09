@@ -38,6 +38,14 @@ enum PrivacyScanner {
             ],
             .review, .browserData, "Cronologia e attività Safari"
         ))
+        sources.append((
+            "Safari",
+            [
+                home.appendingPathComponent("Library/Cookies/Cookies.binarycookies"),
+                home.appendingPathComponent("Library/Containers/com.apple.Safari/Data/Library/Cookies/Cookies.binarycookies")
+            ],
+            .review, .browserData, "Cookie Safari: potresti dover riaccedere ai siti"
+        ))
 
         let chromium: [(String, String)] = [
             ("Google Chrome", "Library/Application Support/Google/Chrome"),
@@ -57,6 +65,7 @@ enum PrivacyScanner {
                     sources.append((name, cachePaths, .safe, .cache, "Cache del profilo \(profile.lastPathComponent)"))
                 }
                 let dataPaths = ["History", "History-journal", "Cookies", "Cookies-journal",
+                                 "Network/Cookies", "Network/Cookies-journal",
                                  "Web Data", "Web Data-journal", "Favicons", "Top Sites"]
                     .map { profile.appendingPathComponent($0) }
                     .filter { FileTools.exists($0) }
@@ -74,6 +83,15 @@ enum PrivacyScanner {
                     .filter { FileTools.exists($0) }
                 if !cachePaths.isEmpty {
                     sources.append(("Firefox", cachePaths, .safe, .cache, "Cache del profilo \(profile.lastPathComponent)"))
+                }
+                let dataPaths = ["places.sqlite", "places.sqlite-wal", "places.sqlite-shm",
+                                 "cookies.sqlite", "cookies.sqlite-wal", "cookies.sqlite-shm",
+                                 "favicons.sqlite", "formhistory.sqlite", "webappsstore.sqlite"]
+                    .map { profile.appendingPathComponent($0) }
+                    .filter { FileTools.exists($0) }
+                if !dataPaths.isEmpty {
+                    sources.append(("Firefox", dataPaths, .review, .browserData,
+                                    "Cronologia, cookie e dati personali del profilo \(profile.lastPathComponent)"))
                 }
             }
         }

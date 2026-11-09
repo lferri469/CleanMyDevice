@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private var statusPopover: NSPopover!
     private var statusPanel: MenuBarPanelController!
     private var statusRefreshTimer: Timer?
+    private var workspaceVolumeObserverTokens: [NSObjectProtocol] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         backend = Backend()
@@ -72,6 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        let workspaceNotifications = NSWorkspace.shared.notificationCenter
+        workspaceVolumeObserverTokens.forEach { workspaceNotifications.removeObserver($0) }
+        workspaceVolumeObserverTokens.removeAll()
         AppLog.write("CleanMyDevice terminata")
     }
 
@@ -239,6 +243,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
 
         statusPanel = MenuBarPanelController()
+        let workspaceNotifications = NSWorkspace.shared.notificationCenter
+        workspaceVolumeObserverTokens.append(workspaceNotifications.addObserver(
+            forName: NSWorkspace.didMountNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.backend.refreshMenuBarVolumes()
+        })
+        workspaceVolumeObserverTokens.append(workspaceNotifications.addObserver(
+            forName: NSWorkspace.didUnmountNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.backend.refreshMenuBarVolumes()
+        })
         statusPanel.onOpenRoute = { [weak self] route in self?.openMainWindow(route: route) }
         statusPanel.onStartScan = { [weak self] module in
             guard let self else { return }
@@ -284,11 +303,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func popoverWillShow(_ notification: Notification) {
+        backend.refreshMenuBarVolumes()
         statusPanel.update(status: backend.menuBarStatus())
         statusRefreshTimer?.invalidate()
-        statusRefreshTimer = Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in
+        statusRefreshTimer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             guard let self, self.statusPopover.isShown else { return }
             self.statusPanel.update(status: self.backend.menuBarStatus())
+        }
+        if let statusRefreshTimer {
+            RunLoop.main.add(statusRefreshTimer, forMode: .common)
         }
     }
 

@@ -88,8 +88,8 @@ enum SelfTest {
             let smallFiles = AdvancedFileFinder.scan(options: AdvancedFileSearchOptions(root: searchRoot, sizeTarget: .under10MB))
             check("Ricerca file: fascia sotto 10 MB", smallFiles.items.count == 2)
 
-            check("Safety: eliminazione definitiva fuori dal Cestino", throwsError {
-                try SafetyPolicy.validatePermanentDelete(fileA)
+            check("Safety: eliminazione definitiva richiede selezione dalla scansione", throwsError {
+                try SafetyPolicy.validatePermanentDelete(fileA, scannedCandidatePaths: [])
             })
 
             let groups = DuplicateScanner.scan(options: DuplicateOptions(minSize: 1, maxFiles: 100, maxGroups: 10, roots: [tempRoot]))

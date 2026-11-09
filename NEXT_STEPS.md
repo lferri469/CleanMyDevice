@@ -1,7 +1,7 @@
 # CleanMyDevice — Cosa manca e prossimi passi
 
-> Aggiornato: 7 novembre 2026
-> Stato: **v1.6.1 — privilegi amministratore su richiesta per funzione, ricerca Cestino con ripiego autorizzato, Utility Disco e ricerca file amministratore**
+> Aggiornato: 9 novembre 2026
+> Stato: **v1.6.1 — aggiunta scansione raw APFS/HFS+ in sola lettura con destinazione obbligatoria su disco fisico diverso**
 > Riferimenti: CleanMyMac 5.7.3, Disk Drill 6.3, REA (morluto/rea)
 
 ---
@@ -22,7 +22,7 @@
 9. **Malware**: rimozione completa con `launchctl bootout` + quarantena, regole aggiornabili da file locale (P1, L).
 10. **Dark mode** (P1, M). Lingua automatica/manuale italiano-inglese aggiunta in v1.3.
 11. **Menu bar** ✅ — icona app e popover verificati sul Mac; resta disponibile a finestra principale chiusa. Mostra spazio, memoria, pressione, processo più attivo, permessi, dischi esterni, ultimo controllo malware e Smart Scan rapido. Screenshot: `Docs/menuBar.png`. Il controllo malware è manuale, senza monitoraggio continuo.
-12. **Recupero da schede SD/USB** (exFAT/FAT) tramite immagine creata con password amministratore, nomi originali dalle voci di directory FAT (P1, XL).
+12. **Recupero da schede SD/USB**: parser FAT/exFAT, voci di directory e nomi originali (P1, XL). La scansione raw attuale si limita ad APFS/HFS+ montati.
 
 13. **Utility Disco** ✅ — formattazione e creazione di 2–3 partizioni sui soli dischi esterni fisici; blocco del disco di avvio e di quello che ospita l’app, conferma digitando l’identificativo, password amministratore richiesta da macOS.
 14. **Duplicati** ✅ — selezione manuale del singolo file duplicato. Il comando di gruppo seleziona solo le copie raccomandate e non tocca la cartella che le contiene.
@@ -34,7 +34,7 @@ Fuori ambito per scelta: notarizzazione e account Apple Developer (app solo loca
 
 ## 0. Sintesi esecutiva
 
-CleanMyDevice oggi è un **MVP reale**, non un mockup: scansiona il Mac, mostra risultati veri, sposta nel Cestino, mette in quarantena, legge S.M.A.R.T., rileva Android via ADB, analizza backup iOS e recupera file da immagini disco.
+CleanMyDevice oggi è un **MVP reale**, non un mockup: scansiona il Mac, mostra risultati veri, sposta nel Cestino, mette in quarantena, legge S.M.A.R.T., rileva Android via ADB, analizza backup iOS e offre recupero da Cestino, backup, immagini e carving raw APFS/HFS+.
 
 Non è ancora un sostituto completo di CleanMyMac + Disk Drill. La differenza principale non è l'interfaccia: sono **profondità di scansione, privilegi controllati, database di regole, recupero filesystem, protezione continua, aggiornamenti e rifinitura**.
 
@@ -66,6 +66,7 @@ Novità rispetto alla prima build:
 - [x] **Consigli sui file** (File grandi e Duplicati): sistema/personale, "Consigliato rimuovere / Da valutare / Meglio evitare" con motivazione, filtri, selezione dei soli consigliati, avviso in conferma, scelta intelligente della copia da conservare.
 - [x] **Firma locale stabile**: i permessi TCC (Accesso completo al disco, Apple Music) non vengono più richiesti a ogni build.
 - [x] **Recupero file riprogettato**: solo file eliminati realmente recuperabili, con nome, tipologia e data; Cestino di tutti i dischi con posizione originale (".DS_Store" del Finder) e "Rimetti al suo posto"; Time Machine / snapshot APFS; carving solo con fine verificata; filtri per periodo, tipologia e nome.
+- [x] **Scansione raw APFS/HFS+**: helper amministratore monouso, apertura raw in sola lettura, mappatura a blocchi (senza assumere che macOS restituisca lunghezze degli extent), carving di firme supportate e recupero su disco fisico diverso. I file compressi non esposti da macOS vengono saltati e segnalati. Non è un parser APFS completo: risultati senza nomi originali, da verificare; cifratura, TRIM e frammentazione possono impedire il recupero.
 - [x] **Duplicati su tutti i dischi e tutti i tipi di file**: scelta dischi, dimensione minima, filtri per tipo/disco, paginazione, esclusione dell'interno delle app.
 - [x] **Flicker UI**: rimossa l'animazione di pagina a ogni render, ridotta la sfocatura, eliminati render doppi dopo le scansioni.
 - [x] **Ricerca file avanzata**: cartella scelta, nome contiene/inizia/finisce con, tipo, fasce dimensionali, file nascosti e apertura nel Finder; scansione in sola lettura.
@@ -85,9 +86,9 @@ Novità rispetto alla prima build:
 | Malware | Euristiche LaunchAgents/Daemons, plugin, estensioni, quarantena locale |
 | Salute disco | Capacità, purgeable, S.M.A.R.T., FileVault, volumi |
 | Telefono | Android ADB (storage, cartelle, backup foto, trim cache), iOS USB/backup |
-| Recupero | Cestino di tutti i dischi (nome, tipo, data, posizione originale), Time Machine/snapshot APFS, carving verificato su immagini; filtri periodo/tipo/nome |
+| Recupero | Cestino di tutti i dischi, Time Machine/snapshot APFS, carving immagini e raw APFS/HFS+ con autorizzazione; destinazione su altro disco fisico |
 | UI | Sidebar scura, hero con anello, card glass, icone 3D, orbite, gradienti, micro-animazioni |
-| Sicurezza | Allowlist, Cestino, conferme, niente sudo, niente rete, log locale |
+| Sicurezza | Allowlist, Cestino, conferme, privilegi solo su richiesta macOS, niente rete, log locale |
 | Test | 57 self-test PASS (Space Lens, memoria e processi inclusi), inclusi carving verificato, "Rimetti al suo posto", categorie e filtri per età |
 
 ---
@@ -153,8 +154,8 @@ Le immagini sono riferimenti per stile e copertura. Le voci già presenti aprono
 | Funzione Disk Drill | Stato CleanMyDevice | Cosa manca | Priorità | Stima |
 | --- | --- | --- | --- | --- |
 | Quick Scan | Cestino + Time Machine/snapshot | Diff snapshot su tutto il volume dati, non solo cartelle utente | P1 | M |
-| Deep Scan | Carving verificato su immagini | Lettura raw di SD/USB (exFAT/FAT) via helper privilegiato, nomi dalle directory entry FAT | P1 | XL |
-| Recupero APFS | Assente | Superblock, object map, B-tree, free queue, snapshot, FileVault | P1 | XL |
+| Deep Scan | Carving immagini e raw APFS/HFS+ con firme | Mappa spazio libero nativa, file frammentati, formati e sessioni aggiuntive | P1 | XL |
+| Recupero APFS | Carving raw esplorativo | Superblock, object map, B-tree, free queue, metadati originali, FileVault | P1 | XL |
 | HFS+/NTFS/exFAT | Assente | Parser read-only | P2 | XL |
 | Lost Partitions | Assente | Ricostruzione partizioni | P2 | XL |
 | RAID / NAS / SSH | Assente | Montaggio e scansione remota | P2 | XL |
@@ -169,7 +170,7 @@ Le immagini sono riferimenti per stile e copertura. Le voci già presenti aprono
 | Shredder / free space | Assente | Cancellazione sicura e spazio libero | P2 | M |
 | Duplicates / Cleanup | Base | Integrazione con recovery e regole automatiche | P1 | M |
 
-> Nota: il recupero APFS completo richiede un **helper privilegiato** che apra `/dev/rdiskN` e passi il file descriptor all'app. Questa è la parte più delicata e va progettata con revisione security dedicata. Su SSD con TRIM molti file sono già irrecuperabili: va comunicato chiaramente.
+> Nota: la scansione raw apre `/dev/rdiskN` tramite un comando monouso autorizzato da macOS e non scrive sulla sorgente. La mappatura esclude i blocchi riconducibili ai file correnti, ma non sostituisce la mappa libera nativa APFS; i candidati possono includere residui e metadati. Su SSD con TRIM molti file sono già irrecuperabili. Il recupero completo richiede ancora parser APFS e verifica su immagini di prova.
 
 ---
 

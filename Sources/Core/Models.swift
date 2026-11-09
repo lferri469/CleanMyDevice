@@ -458,12 +458,14 @@ enum RecoveryOrigin: String {
     case trash      // ancora nel Cestino (di qualsiasi volume): nome e contenuto intatti
     case backup     // presente in un backup/snapshot ma eliminato dal disco
     case carving    // ricostruito da firme in un'immagine disco: nome originale perso
+    case raw        // ricostruito da firme lette da un volume fisico: nome originale perso
 
     var title: String {
         switch self {
         case .trash: return "Cestino"
         case .backup: return "Backup / snapshot"
         case .carving: return "Immagine disco"
+        case .raw: return "Scansione disco"
         }
     }
 }
