@@ -1,9 +1,9 @@
 # CleanMyDevice
 
-> Pulizia, protezione, spazio e recupero dati in un'unica app per Mac, Android e iPhone.
+> App nativa per macOS per pulizia, gestione dello spazio, privacy, salute del disco e recupero dati. Include anche strumenti per dispositivi Android e iOS collegati.
 > Progetto indipendente e clean-room, ispirato alle categorie funzionali di CleanMyMac e Disk Drill. Nessun codice, asset o marchio di terzi.
 >
-> **Stato:** v1.6.1 (privilegi amministratore richiesti per singola funzione quando servono, Utility Disco per dischi esterni, ricerca file amministratore facoltativa). Per il piano operativo: [NEXT_STEPS.md](NEXT_STEPS.md).
+> **Stato:** v1.6.1, in sviluppo. Il recupero file è sperimentale e richiede ancora verifiche e miglioramenti. Le funzioni che richiedono privilegi li richiedono a macOS per la singola operazione. Per il piano operativo: [NEXT_STEPS.md](NEXT_STEPS.md).
 
 ![Dashboard](Docs/dashboard.png)
 
@@ -53,7 +53,6 @@ CleanMyDevice riunisce in un'unica interfaccia:
 
 ![Recupero file](Docs/recovery.png)
 
-Schermata Space Lens da rigenerare dopo la verifica della scansione completa di Macintosh HD.
 
 ![Prestazioni](Docs/performance.png)
 
@@ -88,7 +87,6 @@ Schermata Space Lens da rigenerare dopo la verifica della scansione completa di 
 ## Build
 
 ```bash
-cd "/Volumes/Acasis SSD 1/python_script/Antigravity/CleanMyDevice"
 ./build.sh
 open CleanMyDevice.app
 ```
