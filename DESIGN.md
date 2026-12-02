@@ -2,7 +2,6 @@
 
 > Versione 1.0 — 6 novembre 2026
 > Autore: sviluppo assistito (clean-room)
-> Cartella progetto: `/Volumes/Acasis SSD 1/python_script/Antigravity/CleanMyDevice`
 > Piano operativo e gap analysis: [`NEXT_STEPS.md`](NEXT_STEPS.md)
 
 ---
