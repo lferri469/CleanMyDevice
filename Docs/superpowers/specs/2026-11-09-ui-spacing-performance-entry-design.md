@@ -1,13 +1,13 @@
-# UI spacing and performance entry
+# UI Spacing and Performance Entry
 
 ## Intent
 
-Give every CleanMyDevice screen consistent breathing room between cards, notices, summaries, and lists. Make the existing performance analysis easier to find without implying that Smart Scan already performs it or that a one-click action can safely speed up every Mac.
+Give every CleanMyDevice screen consistent spacing between cards, notices, summaries, and lists. Make the existing performance analysis easier to find without suggesting that Smart Scan already runs it or that a one-click action can safely speed up every Mac.
 
 ## Goals
 
-- Use one vertical rhythm for the shared `.page` container so the fix covers all routes.
-- Increase separation between card groups and keep enough scroll space below the sticky cleanup bar.
+- Use one vertical rhythm for the shared `.page` container so the change applies to every route.
+- Increase spacing between card groups and leave enough scroll room below the sticky cleanup bar.
 - Add a Dashboard action that starts the existing read-only performance scan.
 - Keep startup changes and maintenance tasks manual.
 
@@ -19,15 +19,15 @@ Give every CleanMyDevice screen consistent breathing room between cards, notices
 
 ## Approaches
 
-- **Shared page rhythm (chosen):** use the existing common `.page` wrapper to normalize top-level spacing and increase card-grid gaps. This fixes related crowding across all sections with a small set of styles. Keep row density unchanged.
+- **Shared page rhythm (chosen):** use the existing common `.page` wrapper to normalize top-level spacing and increase card-grid gaps. A small set of style changes addresses crowding across sections while leaving row density unchanged.
 - **Per-screen spacing patches:** tune each route separately. This risks inconsistent screens and duplicates layout rules.
-- **Automatic “speed up” routine:** rejected because maintenance includes troubleshooting actions, Spotlight reindexing, and irreversible local-snapshot removal.
+- **Automatic “speed up” routine:** rejected because maintenance includes troubleshooting, Spotlight reindexing, and irreversible removal of local snapshots.
 
-For performance access, the chosen approach is a Dashboard button that starts the existing `performance` scan. The scan reads startup items and memory; the user still chooses any later operation in Prestazioni.
+For performance access, add a Dashboard button that starts the existing `performance` scan. The scan reads startup items and memory; the user still chooses any later operation in Performance.
 
-## Constraints and builder calls
+## Constraints and implementation notes
 
-- Keep the existing macOS, Swift, and WebKit architecture; add no dependencies.
-- Make the hero action row wrap on narrow windows.
-- Use accurate copy such as “Analizza prestazioni”; do not label diagnostics as automatic optimization.
-- Treat the user's selection of the guided Dashboard button and request to proceed without a mockup as approval of this design direction.
+- Keep the current macOS, Swift, and WebKit architecture; add no dependencies.
+- Let the hero action row wrap in narrow windows.
+- Use accurate copy such as “Analyze performance”; do not describe diagnostics as automatic optimization.
+- The user selected the guided Dashboard button and asked to proceed without a mockup, approving this design direction.

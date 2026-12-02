@@ -1,40 +1,40 @@
-# Space Lens dimensioni Implementation Plan
+# Space Lens Size Accounting — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Follow the `superpowers:executing-plans` skill and implement this plan task by task. Track progress with the checkboxes below.
 
-**Goal:** Impedire a Space Lens di contare la directory virtuale `/.nofollow/` come parte del disco e di ripristinare risultati che la includono.
+**Goal:** Prevent Space Lens from counting the virtual `/.nofollow/` directory as part of the disk and from restoring results that include it.
 
-**Architecture:** Normalizzare i percorsi prima di confrontarli con l'elenco delle directory escluse. Versionare gli snapshot per rifiutare mappe salvate con il confronto non corretto; una nuova scansione produce i dati aggiornati.
+**Architecture:** Normalize paths before comparing them with the excluded-directory list. Version snapshots so maps saved with the incorrect comparison are rejected; a new scan produces updated data.
 
-**Tech Stack:** Swift 5, Foundation, AppKit.
+**Tech stack:** Swift 5, Foundation, AppKit.
 
-**Spec:** `docs/superpowers/specs/2026-11-09-smart-scan-and-space-lens.md`
+**Spec:** `Docs/superpowers/specs/2026-11-09-smart-scan-and-space-lens.md`
 
-## Global Constraints
+## Global constraints
 
-- macOS 14 o successivo; nessuna dipendenza aggiuntiva.
-- Non seguire link simbolici e non includere directory virtuali fuori dal volume.
-- Non mostrare una mappa salvata con conteggi contaminati.
+- macOS 14 or later; no additional dependencies.
+- Do not follow symbolic links or include virtual directories outside the volume.
+- Do not display a saved map with contaminated counts.
 
-## Review Focus
+## Review focus
 
-- Percorso `/.nofollow/` con barra finale: deve essere escluso come `/.nofollow`.
-- Percorso radice `/`: la normalizzazione deve preservarlo correttamente.
-- Snapshot versione precedente: non deve essere caricato.
-- Radice cartella scelta dall'utente: scansione invariata per percorsi diversi dal volume di avvio.
-- Risultato al riavvio: resta disponibile solo dopo una scansione compatibile.
+- A `/.nofollow/` path with a trailing slash must be excluded as `/.nofollow`.
+- Path normalization must preserve the root `/` correctly.
+- Snapshots from the previous version must not be loaded.
+- A user-selected folder root must still scan normally when it is not the startup volume.
+- After restart, show results only when they were produced by a compatible scan.
 
 ---
 
-### Task 1: Esclusione e snapshot Space Lens
+### Task 1: Space Lens exclusion and snapshots
 
 **Files:**
 - Modify: `Sources/Services/SpaceLensService.swift`
 
 **Interfaces:**
-- Consumes: percorsi restituiti da `FileManager.contentsOfDirectory` e snapshot salvati in plist.
-- Produces: confronto dei percorsi che ignora la barra finale e snapshot versione 2.
+- Consumes: paths returned by `FileManager.contentsOfDirectory` and snapshots saved as plist files.
+- Produces: path comparisons that ignore trailing slashes and version 2 snapshots.
 
-- [ ] Normalizzare i percorsi dei candidati prima di confrontarli con `skip`, mantenendo `/` valido.
-- [ ] Incrementare la versione snapshot e caricare solo il formato corretto.
-- [ ] Ricompilare e avviare l'app; la mappa incompatibile deve richiedere una nuova scansione invece di mostrare 632 GB.
+- [ ] Normalize candidate paths before comparing them with `skip`, while keeping `/` valid.
+- [ ] Increment the snapshot version and load only the matching format.
+- [ ] Rebuild and launch the app. An incompatible map must request a new scan instead of showing 632 GB.

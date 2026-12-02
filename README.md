@@ -1,88 +1,60 @@
 # CleanMyDevice
 
-> App nativa per macOS per pulizia, gestione dello spazio, privacy, salute del disco e recupero dati. Include anche strumenti per dispositivi Android e iOS collegati.
-> Progetto indipendente e clean-room, ispirato alle categorie funzionali di CleanMyMac e Disk Drill. Nessun codice, asset o marchio di terzi.
+> A native macOS app for cleanup, storage management, privacy, disk health, and file recovery. It also includes tools for connected Android and iOS devices.
+> Independent clean-room project inspired by publicly observable product categories. No third-party code, assets, or trademarks are used.
 >
-> **Stato:** v1.6.1, in sviluppo. Il recupero file è sperimentale e richiede ancora verifiche e miglioramenti. Le funzioni che richiedono privilegi li richiedono a macOS per la singola operazione. Per il piano operativo: [NEXT_STEPS.md](NEXT_STEPS.md).
+> **Status:** v1.6.1, in development. File recovery is experimental and still needs further verification and improvement. macOS requests administrator privileges for individual operations when required. See the [roadmap](NEXT_STEPS.md).
 
-![Dashboard](Docs/dashboard.png)
+![CleanMyDevice dashboard](Docs/dashboard.png)
 
-## Cosa fa
+The app supports Italian and English. This screenshot shows the English interface.
 
-CleanMyDevice riunisce in un'unica interfaccia:
+## Features
 
-| Area | Funzioni |
+| Area | Features |
 | --- | --- |
-| **Smart Scan** | Un'unica scansione per cache, file grandi, privacy, malware e salute del disco. |
-| **System Junk** | Cache utente, log, Cestino, Xcode DerivedData, supporto iOS, backup iOS locali, allegati Mail, cache npm/pnpm. |
-| **File grandi** | Soglia regolabile da 50 MB a 5 GB, filtri per ultima apertura (6/12 mesi), cartelle home e volumi esterni, Musica via Spotlight; nessun accesso diretto alla libreria multimediale. |
-| **Ricerca file** | Cerca nella cartella Inizio o in una cartella/disco scelto. Nome contiene/inizia/finisce con, tipo, dimensione e file nascosti. Opzione per eseguire la sola ricerca come amministratore: macOS chiede la password e l’azione resta in sola lettura. |
-| **Space Lens** | Analizza Macintosh HD o una cartella scelta, con esclusione delle cartelle protette di macOS; salva localmente l’ultima mappa per riaprirla senza ripetere la scansione. |
-| **Duplicati** | Tutti i tipi di file su **tutti i dischi** (home, Musica, /Users/Shared, volumi esterni), scelta dischi e dimensione minima (100 KB–100 MB), filtri per tipo e disco; confronto affiancato delle anteprime per foto e video (fino a quattro copie). Spotlight con fallback a lettura diretta per i volumi non indicizzati. Escluso l'interno di app e librerie. |
-| **Applicazioni** | Inventario di `/Applications` e `~/Applications`, icone reali, dimensioni, ultimo uso e residui associati cercati per nome e identificativo nelle Librerie utente e di sistema. I candidati vengono mostrati prima della conferma; macOS può chiedere l'autorizzazione per spostare quelli di sistema nel Cestino. |
-| **Monitor processi** | Tabella aggiornata ogni 5 secondi, ordinabile cliccando sulle intestazioni (processo, PID/PPID, CPU, memoria residente/virtuale, utente, stato e durata). GPU è mostrata come non disponibile: il campionamento per processo di macOS richiede privilegi amministratore. La chiusura è confermata, limitata ai processi dell'utente e bloccata per i componenti essenziali di macOS. |
-| **Privacy** | Cache e cronologie di Safari, Chrome, Brave, Edge, Arc, Firefox e recenti di macOS. |
-| **Malware** | Controllo euristico di LaunchAgents/LaunchDaemons, plugin browser ed estensioni sospette, con quarantena locale. |
-| **Salute disco** | Capacità, spazio purgeable, S.M.A.R.T., FileVault, file system, tipo di disco e volumi montati (corretto per macOS 26). |
-| **Utility disco** | Formatta dischi esterni o crea 2–3 partizioni con APFS, ExFAT, Mac OS Extended o FAT32. Esclude disco di avvio e disco che ospita l’app; richiede conferma digitando l’identificativo e l’autorizzazione amministratore di macOS. |
-| **Telefono** | Android via ADB (storage, cartelle, backup foto/video, trim cache), iPhone/iPad via USB e backup iOS locali. |
-| **Recupero file** | **Cestino** di tutti i dischi (con "Rimetti al suo posto"), **Time Machine / snapshot APFS**, immagini disco e scansione raw in sola lettura di volumi APFS/HFS+ montati. La scansione raw richiede Accesso completo al disco e un’autorizzazione amministratore macOS; mappa i blocchi attuali uno alla volta, cerca firme supportate e salva i candidati su un altro disco fisico. Nomi originali e cartelle non sono ricostruibili; i risultati vanno verificati. |
-| **Menu bar** | Pannello rapido con spazio libero e memoria aggiornati ogni 2 secondi, processo più attivo, permessi, volumi esterni, risultato dell'ultimo controllo malware e scorciatoie agli strumenti. I collegamenti e scollegamenti dei dischi aggiornano l'elenco dei volumi. Rimane disponibile anche dopo aver chiuso la finestra principale; il controllo malware resta manuale. |
-| **Onboarding** | Introduzione guidata a permessi, scansione in sola lettura e conferme. |
-| **Esclusioni** | Cartelle "non toccare mai" persistenti, rispettate da scanner e cleaner. |
-| **Quarantena** | Elenco elementi sospetti con ripristino nella posizione originale o in Download. |
-| **Lingua** | Rilevamento automatico dalla lingua di macOS; scelta manuale italiano o inglese in Impostazioni. |
+| **Smart Scan** | One scan for caches, large files, privacy, malware, and disk health. |
+| **System Junk** | User caches, logs, Trash, Xcode DerivedData, iOS support files and local backups, Mail attachments, and npm/pnpm caches. |
+| **Large Files** | Adjustable 50 MB–5 GB threshold, last-opened filters (6/12 months), home and external volumes, and Music via Spotlight. No direct access to the media library. |
+| **File Search** | Search your Home folder or a chosen folder or drive by name, type, size, and hidden-file status. An optional read-only administrator search lets macOS request a password when needed. |
+| **Space Lens** | Analyze Macintosh HD or a selected folder, excluding protected macOS directories. The latest map is saved locally so it can be reopened without another scan. |
+| **Duplicates** | Compare all file types across selected drives, including Home, Music, `/Users/Shared`, and external volumes. Filter by type, drive, and minimum size; compare photo and video previews side by side (up to four copies). Spotlight falls back to direct reads on unindexed drives. App and library contents are excluded. |
+| **Applications** | Inventory `/Applications` and `~/Applications`, with real icons, size, last-used date, and related leftovers found by app name and bundle ID. Review candidates before confirming; macOS may request authorization before moving protected system items to Trash. |
+| **Process Monitor** | Table refreshed every five seconds, sortable by process, PID/PPID, CPU, resident/virtual memory, user, state, and duration. Per-process GPU sampling is unavailable because macOS requires administrator privileges. Quitting is confirmed, limited to your processes, and blocked for essential macOS components. |
+| **Privacy** | Caches and history for Safari, Chrome, Brave, Edge, Arc, and Firefox, plus recent macOS items. |
+| **Malware** | Heuristic checks for suspicious LaunchAgents/LaunchDaemons, browser plugins, and extensions, with a local quarantine. |
+| **Disk Health** | Capacity, purgeable space, S.M.A.R.T., FileVault, file system, drive type, and mounted volumes (corrected for macOS 26). |
+| **Disk Utility** | Format external drives or create two or three APFS, ExFAT, Mac OS Extended, or FAT32 partitions. The startup drive and the drive containing the app are excluded. macOS requests administrator authorization after you confirm the drive identifier. |
+| **Phone** | Android via ADB (storage, folders, photo/video backups, cache trim), iPhone/iPad over USB, and local iOS backups. |
+| **File Recovery** | Trash on all drives (with **Put Back**), Time Machine/APFS snapshots, disk images, and read-only raw scans of mounted APFS/HFS+ volumes. Raw scans require Full Disk Access and macOS administrator authorization. Results are saved to a different physical drive. Original names and folders cannot be reconstructed, so review recovered files. |
+| **Menu bar** | Quick panel with free storage and memory, the busiest process, permissions, external volumes, the latest malware check, and shortcuts. Volume changes refresh the list. The panel remains available after the main window closes; malware checks are manual. |
+| **Onboarding** | Guided introduction to permissions, read-only scanning, and confirmations. |
+| **Exclusions** | Persistent “never scan or clean” folders respected by scanners and cleanup operations. |
+| **Quarantine** | Review suspicious items and restore them to their original location or Downloads. |
+| **Language** | Detect macOS language automatically or choose Italian or English in Settings. |
 
-![Pannello Menu bar](Docs/menuBar.png)
+## Security and privacy
 
-![System Junk](Docs/junk.png)
+- No permanent deletion without explicit confirmation.
+- Cleanup uses **Trash** when possible. Permanent deletion is limited to items already in Trash and requires a separate warning.
+- Allowlisted locations include caches, logs, developer data, Trash, backups, and files selected by the user.
+- The app never cleans `/`, `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/private`, Keychain, Mail, Messages, Photos, Accounts, or system volumes.
+- The interface never runs as root. macOS requests privileges for individual tasks when required: file search, maintenance, Disk Utility, and read-only raw recovery. Raw recovery does not write to its source and requires a different physical drive for results. The administrator password does not replace Full Disk Access, which is a separate macOS privacy permission. Formatting uses `diskutil` only on confirmed external physical drives; the startup drive and the drive containing the app are excluded.
+- Moving a protected app from `/Applications` to Trash requires a per-operation macOS authorization. The interface is not elevated, and the password is not stored.
+- Malware quarantine is local and can be restored. The local log is at `~/Library/Logs/CleanMyDevice.log`.
+- **Empty Trash** uses Finder as an authorized fallback if macOS blocks direct access to `~/.Trash`.
+- User exclusions persist. Excluded folders are never scanned or cleaned.
+- **No network access or telemetry:** the app does not send data externally.
+- **No recurring Apple Music prompt:** Large Files uses Spotlight for the Music folder; Duplicate scanning excludes Music to avoid reading media contents.
 
-![Applicazioni](Docs/applications.png)
+## Requirements
 
-![Onboarding](Docs/onboarding.png)
-
-![Salute disco corretta](Docs/diskHealth.png)
-
-![File grandi con filtri e consigli](Docs/largeFiles.png)
-
-![Ricerca avanzata dei file](Docs/fileSearch.png)
-
-![Impostazione della lingua](Docs/settingsLanguage.png)
-
-![Duplicati](Docs/duplicates.png)
-
-![Recupero file](Docs/recovery.png)
-
-
-![Prestazioni](Docs/performance.png)
-
-![Monitor processi](Docs/processMonitor.png)
-
-![Centro errori](Docs/errorCenter.png)
-
-
-## Sicurezza
-
-- Nessuna cancellazione definitiva senza conferma esplicita.
-- Pulizia verso il **Cestino** quando possibile; l'eliminazione definitiva è limitata al Cestino e richiede un avviso rosso.
-- Allowlist di percorsi: cache, log, dati sviluppatore, Cestino, backup e file scelti dall'utente.
-- Divieto assoluto su `/`, `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/private`, Keychain, Mail, Messaggi, Foto, Account e volumi di sistema.
-- L’interfaccia non viene mai eseguita come root. Le funzioni che richiedono privilegi li chiedono a macOS per la singola attività: ricerca file, manutenzione, Utility Disco e recupero raw in sola lettura. La scansione raw non scrive sulla sorgente e richiede di salvare i risultati su un disco fisico diverso. La password amministratore non sostituisce Accesso completo al disco, che resta un permesso privacy separato di macOS. La formattazione usa `diskutil`, solo su dischi esterni fisici dopo conferma digitando l’identificativo. Il disco di avvio e quello che ospita l’app sono esclusi dalle operazioni di formattazione.
-- Per spostare nel Cestino un’app protetta dentro `/Applications`, CleanMyDevice chiede a macOS un’autorizzazione amministratore limitata al singolo spostamento. L’interfaccia non viene elevata e la password non viene memorizzata.
-- Quarantena locale per i malware, con manifest e ripristino; log locale in `~/Library/Logs/CleanMyDevice.log`.
-- **Svuota Cestino**: se macOS non consente la lettura diretta di `~/.Trash`, l'app chiede il permesso e usa Finder come fallback autorizzato.
-- Esclusioni utente persistenti: una cartella esclusa non viene analizzata né pulita.
-- **Nessuna rete e nessuna telemetria**: l'app non invia dati all'esterno.
-- **Nessun prompt Apple Music ricorrente**: la scansione dei file grandi usa Spotlight per la cartella Musica; i duplicati escludono la musica per non leggere i contenuti multimediali.
-
-## Requisiti
-
-- macOS 14 o successivo (testato su macOS 26.6.2, Apple Silicon).
-- Xcode Command Line Tools (`swiftc`) per ricompilare.
-- Per Android: `adb` (`brew install android-platform-tools`).
-- Per i dettagli iOS: opzionale `libimobiledevice` (`brew install libimobiledevice`).
-- Accesso completo al disco da concedere una volta in Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco. macOS non permette all’app di concederselo da sola; dopo aver abilitato CleanMyDevice, riavvia l’app. La richiesta password amministratore per una ricerca non sostituisce questo permesso. Le ricompilazioni mantengono la firma locale stabile.
-- Il telefono deve essere sbloccato e autorizzato; iOS richiede “Fidati di questo computer”.
+- macOS 14 or later (tested on macOS 26.6.2, Apple Silicon).
+- Xcode Command Line Tools (`swiftc`) to rebuild.
+- Android: `adb` (`brew install android-platform-tools`).
+- Optional iOS details: `libimobiledevice` (`brew install libimobiledevice`).
+- Grant Full Disk Access once in **System Settings → Privacy & Security → Full Disk Access**. macOS does not let the app grant this permission to itself. Restart the app after enabling it. An administrator password for a search does not replace Full Disk Access. Rebuilds keep a stable local signature.
+- Keep the phone unlocked and authorized. iOS asks you to select **Trust This Computer**.
 
 ## Build
 
@@ -91,71 +63,66 @@ CleanMyDevice riunisce in un'unica interfaccia:
 open CleanMyDevice.app
 ```
 
-La build produce `CleanMyDevice.app`, firmata con l'identità locale stabile. Se macOS blocca l'apertura:
-tasto destro sull'app → **Apri**, oppure `xattr -dr com.apple.quarantine CleanMyDevice.app`.
+The build produces `CleanMyDevice.app`, signed with a stable local identity. If macOS blocks the app, right-click it and choose **Open**, or run `xattr -dr com.apple.quarantine CleanMyDevice.app`.
 
-### Test
+### Tests
 
 ```bash
 ./Tests/run-tests.sh
-# oppure
+# or
 ./CleanMyDevice.app/Contents/MacOS/CleanMyDevice --self-test
 ./CleanMyDevice.app/Contents/MacOS/CleanMyDevice --scan-cli
 ./CleanMyDevice.app/Contents/MacOS/CleanMyDevice --scan-cli --json
 ```
 
-Il self-test verifica formattazione, regole di sicurezza, duplicati, carving JPEG/PDF, volumi, telefono, regole degli scanner, esclusioni e ciclo quarantena/ripristino. La fixture di pulizia è temporanea e viene rimossa.
+The self-test covers formatting, safety rules, duplicates, JPEG/PDF carving, volumes, phones, scanner rules, exclusions, and quarantine/restore. Its cleanup fixture is temporary and removed afterward.
 
-### Icone 3D (sviluppo)
+### 3D icons (development)
 
 ```bash
 ./Tools/build_3d_icons.sh
 ```
 
-Richiede Blender 5.2 installato in `/Applications/Blender.app` e Pillow per il trim.
+Requires Blender 5.2 in `/Applications/Blender.app` and Pillow for trimming.
 
-### Consigli sui file
+### File recommendations
 
-In **File grandi** e **Duplicati** ogni file riceve due indicazioni:
+**Large Files** and **Duplicates** classify each item by owner and give a removal recommendation:
 
-- **Di chi è**: Sistema, App, Dati app, Backup, Sviluppo, Modello AI, Cache, Installer, Archivio, Cloud, Personale.
-- **Consiglio**: 🟢 *Consigliato rimuovere* (cache, installer, copie identiche di tuoi file), 🟠 *Da valutare* (tuoi file unici, modelli AI, progetti, cartelle cloud), 🔴 *Meglio evitare* (macOS, app, database, backup, Git).
+- **Owner:** System, App, App Data, Backup, Development, AI Model, Cache, Installer, Archive, Cloud, or Personal.
+- **Recommendation:** 🟢 *Recommended to remove* (caches, installers, identical copies of your files); 🟠 *Review* (unique personal files, AI models, projects, cloud folders); 🔴 *Avoid* (macOS, apps, databases, backups, Git).
 
-Sotto ogni file c'è il motivo in una riga. I pulsanti "Seleziona consigliati" prendono solo i verdi; se nella selezione ci sono file arancioni o rossi, la conferma lo segnala.
-Nei duplicati la copia da conservare è scelta in modo intelligente: resta quella di sistema/app o nelle cartelle personali, si propone di togliere quella in Download o cache.
-La classificazione si basa su percorso ed estensione (`Sources/Core/FileAdvisor.swift`) e non legge il contenuto dei file.
+Each item includes a one-line reason. **Select recommended** only selects green items. The confirmation warns if orange or red items are included. For duplicates, the app intelligently recommends which copy to keep: it favors system/app and personal folders, and suggests removing copies in Downloads or caches. Classification uses paths and extensions (`Sources/Core/FileAdvisor.swift`); it does not read file contents.
 
-### Permessi che non si ripresentano
+### Permissions that persist between builds
 
-`build.sh` firma l'app con un'identità locale stabile ("CleanMyDevice Local Signing", creata una volta in `~/Library/Application Support/CleanMyDevice/signing`). Al primo avvio, aggiungi CleanMyDevice in Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco e riavvia l'app. macOS non consente a un’app normale di preconcedersi questo permesso durante l’installazione. La firma stabile evita di ripetere la procedura dopo ogni ricompilazione; non serve un account Apple Developer.
+`build.sh` signs the app with a stable local identity (“CleanMyDevice Local Signing,” created once in `~/Library/Application Support/CleanMyDevice/signing`). On first launch, add CleanMyDevice in **System Settings → Privacy & Security → Full Disk Access**, then restart the app. macOS does not let a regular app grant itself this permission during installation. A stable signature avoids repeating setup after each rebuild; an Apple Developer account is not required.
 
-### Cestino e permessi
+### Trash and permissions
 
-Se `Svuota Cestino` non riesce, l'app mostra il motivo e tenta Finder come fallback.
-Per la lettura diretta servono **Accesso completo al disco** e, per il fallback di svuotamento, l'autorizzazione **Automazione → Finder**.
-Le pagine Recupero file e Utility disco mostrano un collegamento per aprire le impostazioni dei permessi quando serve.
+If **Empty Trash** fails, the app explains why and tries Finder as a fallback. Direct reads require **Full Disk Access**; the Finder fallback for emptying Trash requires **Automation → Finder**.
 
-Se la lettura del Cestino è negata, Recupero file chiede una sola autorizzazione amministratore per riprovare la scansione in sola lettura. Se anche il ripristino scelto dall’utente incontra un blocco di permessi, macOS chiede di nuovo la password per spostare quel singolo file. L’app grafica non diventa root. La password amministratore non concede **Accesso completo al disco**: se macOS continua a negare una cartella, attiva CleanMyDevice nelle impostazioni privacy e riavvia l’app.
+File Recovery and Disk Utility provide a shortcut to permission settings when needed. If macOS blocks Trash access, File Recovery requests one administrator authorization to retry a read-only scan. If restoring a selected item is blocked, macOS requests authorization for that individual move. The app does not run as root. Administrator authorization does not grant **Full Disk Access**; enable the separate privacy permission and restart the app if a folder remains unreadable.
 
-Dopo aver concesso **Accesso completo al disco**, macOS può richiedere il riavvio dell'app: usa **Riavvia app** nel banner o in Impostazioni. Al riavvio il permesso viene riletto e il banner sparisce.
+After Full Disk Access is granted, macOS may require an app restart. Use **Restart app** in the banner or Settings. The permission is checked again after restart and the banner disappears.
 
-Per spostare la finestra, trascina dalla fascia superiore (sotto i semafori): l'interfaccia web non blocca più il trascinamento. È stato verificato con un drag reale della finestra.
+To move the window, drag the strip below the traffic-light controls. The web interface no longer blocks window dragging.
 
-Se `~/.Trash` non è leggibile nemmeno con FDA, l'app usa Finder: concedi **Automazione → Finder** quando richiesto.
+If `~/.Trash` remains unreadable with Full Disk Access, the app uses Finder. Grant **Automation → Finder** when prompted.
 
-### Snapshot diagnostici (sviluppo)
+### Diagnostic snapshots (development)
 
-L'app può catturare la propria UI tramite WKWebView, senza permessi di registrazione schermo:
+The app can capture its own UI through WKWebView without Screen Recording permission:
 
 ```bash
 ./CleanMyDevice.app/Contents/MacOS/CleanMyDevice \
   --snapshot=/tmp/ui.png --route=junk --scan=junk
 ```
 
-## Architettura
+## Architecture
 
 ```
-AppKit + WKWebView  ──  WebBridge (JSON)  ──  Backend Swift
+AppKit + WKWebView  ──  WebBridge (JSON)  ──  Swift backend
                                                  │
         ┌────────────────────────────────────────┼────────────────────────┐
         │                │               │       │        │               │
@@ -167,58 +134,58 @@ AppKit + WKWebView  ──  WebBridge (JSON)  ──  Backend Swift
                     PhoneService · RecoveryService · FileTools
 ```
 
-- **AppKit** gestisce finestra, menu, ciclo di vita e WKWebView.
-- **WKWebView** carica l'interfaccia locale `Resources/web/index.html` (CSS/JS inclusi nel bundle). Nessun server, nessuna rete.
-- Le icone 3D dei moduli sono render originali creati con Blender 5.2 (`Tools/blender_icons_objects.py`) e ottimizzati in `Resources/web/icons/`.
-- **Backend Swift** è l'unico a leggere file e lanciare processi (`diskutil`, `du`, `adb`, `system_profiler`).
-- **WebBridge** scambia comandi e snapshot JSON con la UI.
-- Gli scanner girano su `DispatchQueue` in background; la UI riceve progresso, stato e risultati.
-- La scansione è **non distruttiva**; la pulizia è un passaggio separato con conferma.
+- **AppKit** manages the window, menus, lifecycle, and WKWebView.
+- **WKWebView** loads the local interface at `Resources/web/index.html` (CSS/JS bundled with the app). No server or network is used.
+- Module 3D icons are original Blender 5.2 renders (`Tools/blender_icons_objects.py`), optimized in `Resources/web/icons/`.
+- The **Swift backend** is the only layer that reads files or launches processes (`diskutil`, `du`, `adb`, `system_profiler`).
+- **WebBridge** exchanges commands and JSON snapshots with the UI.
+- Scanners run on background `DispatchQueue`s; the UI receives progress, status, and results.
+- Scanning is **non-destructive**. Cleanup is a separate step that requires confirmation.
 
-## Struttura
+## Repository structure
 
 ```
 CleanMyDevice/
-├── DESIGN.md              # documento di progettazione completo
+├── DESIGN.md              # full design document
 ├── README.md
 ├── build.sh
 ├── Sources/
 │   ├── AppKit/            # main, AppDelegate, WebBridge
-│   ├── Backend/           # stato, comandi, orchestrazione
-│   ├── Core/              # modelli, sicurezza, shell, formati
-│   ├── Services/          # scanner, telefono, recupero, cleaner
+│   ├── Backend/           # state, commands, orchestration
+│   ├── Core/              # models, safety, shell, formatting
+│   ├── Services/          # scanners, phone, recovery, cleanup
 │   └── App/               # self-test
 ├── Resources/
 │   ├── web/               # index.html, styles.css, app.js
-│   │   └── icons/         # icone 3D originali (Blender)
+│   │   └── icons/         # original 3D Blender icons
 │   └── AppIcon.icns
-├── Docs/                  # screenshot
+├── Docs/                  # screenshots
 ├── Tests/run-tests.sh     # build + self-test + JSON
-└── Tools/                 # IconGen, Blender, trim icone
+└── Tools/                 # IconGen, Blender, icon trimming
 ```
 
-## Limiti dichiarati
+## Known limitations
 
-- **APFS/TRIM**: dopo lo svuotamento macOS può comunicare al disco SSD che alcuni blocchi sono liberi; quando il dispositivo li ha invalidati, nessun software può ricostruirne i dati. Controlla Time Machine e gli snapshot locali. La scansione raw è carving per firme, non un parser completo della mappa APFS: mappa i blocchi uno alla volta, ma i file compressi non esposti da macOS vengono esclusi e segnalati. Può non trovare file frammentati e mostra candidati da verificare; nomi e cartelle originali non sono disponibili. Supporta qui APFS/HFS+ montati, non exFAT/FAT/NTFS. Cifratura e TRIM possono impedire completamente il recupero.
-- **iOS**: la cancellazione diretta di foto/messaggi non è consentita dalle protezioni Apple. L'app analizza i backup locali e guida all'uso di Finder.
-- **Android**: il trim cache dipende dai permessi del produttore; alcune cartelle di `Android/data` possono essere non leggibili.
-- **Malware**: è un rilevatore euristico, non un antivirus con definizioni cloud.
-- **Firma**: build ad-hoc, non notarizzata.
-- **Prestazioni**: la prima scansione delle cache e delle app può richiedere tempo; le successive sono più rapide.
+- **APFS/TRIM:** after Trash is emptied, macOS may tell the SSD that blocks are free. If the device has invalidated them, no software can reconstruct their data. Check Time Machine and local snapshots. Raw scanning carves supported file signatures; it is not a full APFS map parser. It maps blocks one at a time, skips compressed files macOS does not expose, may miss fragmented files, and returns candidates that need review. Original names and folders are unavailable. Mounted APFS/HFS+ volumes are supported; exFAT/FAT/NTFS are not. Encryption and TRIM may prevent recovery entirely.
+- **iOS:** Apple protections do not allow direct photo/message deletion from a macOS app. The app analyzes local backups and guides you to Finder.
+- **Android:** cache trimming depends on vendor permissions; some `Android/data` folders may be unreadable.
+- **Malware:** the scanner uses heuristics; it is not an antivirus with cloud definitions.
+- **Signing:** local ad-hoc builds are not notarized.
+- **Performance:** the first cache and app scan may take time; later scans are faster.
 
 ## Roadmap
 
-- Parser APFS completo con recupero di metadati, nomi e directory originali; sessioni di scansione e altri file system.
-- Space Lens visuale e monitoraggio protezione in background.
-- Login item e launch agents con `launchctl`.
-- Backup byte-to-byte con SHA-256, RAID/NAS/SSH, bad block.
-- iOS con `libimobiledevice` per foto/contatti/note da backup.
-- Scheduler, report multi-device.
+- Full APFS parser for original metadata, names, and directories; saved scan sessions and additional file systems.
+- Visual Space Lens and background protection monitoring.
+- Login items and launch agents through `launchctl`.
+- Byte-to-byte backups with SHA-256, RAID/NAS/SSH, and bad-block checks.
+- iOS photo/contact/note recovery from backups with `libimobiledevice`.
+- Scheduler and multi-device reports.
 
-Piano dettagliato, stime, criteri di accettazione e backlog prioritizzato: [NEXT_STEPS.md](NEXT_STEPS.md).
+See [NEXT_STEPS.md](NEXT_STEPS.md) for estimates, acceptance criteria, and prioritized backlog.
 
-## Clean-room
+## Clean-room statement
 
-CleanMyDevice è un progetto indipendente. L'analisi dei bundle installati (CleanMyMac 5.7.3, Disk Drill 6.3) è servita solo a costruire una mappa delle funzionalità pubblicamente osservabili. Non contiene codice, binari, icone, suoni, testi o marchi di MacPaw/CleverFiles. L'interfaccia usa HTML/CSS/JS originali e il logo è generato dal progetto. Nessuna funzione aggira licenze, DRM, FileVault, SIP o protezioni dei dispositivi.
+CleanMyDevice is an independent project. Analysis of installed bundles (CleanMyMac 5.7.3, Disk Drill 6.3) was used only to map publicly observable features. The repository contains no code, binaries, icons, sounds, text, or trademarks from MacPaw/CleverFiles. The interface uses original HTML/CSS/JS and a project-generated logo. No feature bypasses licenses, DRM, FileVault, SIP, or device protections.
 
-Vedi [DESIGN.md](DESIGN.md) per requisiti, feature parity, modello dati, regole di sicurezza, UI design system, test e roadmap.
+See [DESIGN.md](DESIGN.md) for requirements, feature coverage, data model, safety rules, UI design system, tests, and roadmap.

@@ -1,28 +1,28 @@
-# Revisione Smart Scan e correzione Space Lens
+# Smart Scan Review and Space Lens Fix
 
-## Intento
+## Intent
 
-Mostrare in un unico dettaglio Smart Scan tutti gli elementi rilevati nelle categorie di pulizia, compresi i dati dei browser, e consentire di scegliere dopo la scansione se spostarli nel Cestino o eliminarli definitivamente. Cronologia e cookie sono selezionabili dall'utente ma non sono preselezionati. Le schede della dashboard devono avere altezze e allineamenti coerenti.
+Show every item found by Smart Scan in one detailed view, including browser data, and let users choose after scanning whether to move items to Trash or permanently delete them. History and cookies can be selected by the user but are never preselected. Dashboard cards should have consistent heights and alignment.
 
-Space Lens deve escludere la directory virtuale `/.nofollow/` e non ripristinare mappe salvate che includono il conteggio errato.
+Space Lens must exclude the virtual `/.nofollow/` directory and must not restore saved maps with the incorrect count.
 
-## Approccio
+## Approach
 
-Si adotta una revisione unica in Smart Scan, con risultati raggruppati per System Junk, file grandi e privacy/browser. Le pagine dei singoli strumenti restano disponibili. È stata considerata l'alternativa di mantenere solo i riepiloghi Smart Scan e indirizzare ai dettagli separati; non la scegliamo perché non risolve il problema di trovare i dati browser nel dettaglio della scansione.
+Use a single Smart Scan results view, grouped into System Junk, large files, and privacy/browser data. Keep each individual tool page available. We considered keeping only Smart Scan summaries and sending users to separate detail pages, but that would not make browser data visible in the scan details.
 
-## Comportamento
+## Behavior
 
-- La scansione resta non distruttiva e mostra le righe disponibili per ogni categoria; nessun risultato è nascosto dietro un conteggio senza un modo chiaro di aprirlo.
-- Cache sicure possono mantenere la selezione predefinita esistente. Cronologia, cookie e altri dati personali restano deselezionati.
-- Dopo la scansione, l'utente sceglie Cestino o eliminazione definitiva. La seconda richiede una conferma distinta con quantità, spazio e nomi degli elementi selezionati.
-- Le azioni accettano solo risultati correnti degli scanner, rispettano esclusioni e percorsi protetti; gli elementi già nel Cestino sono sempre definitivi.
-- PrivacyScanner include anche i database di cronologia e cookie dei profili Firefox, marcandoli come dati personali.
-- Le schede della dashboard si allineano su righe di altezza uniforme e mantengono leggibili i testi lunghi.
-- Space Lens confronta i percorsi esclusi dopo normalizzazione della barra finale e invalida gli snapshot incompatibili; al primo avvio dopo la correzione sarà necessaria una nuova scansione.
+- Scanning remains non-destructive and shows the available rows in every category. Results must not be hidden behind a count without a clear way to open them.
+- Safe caches may retain their existing default selection. History, cookies, and other personal data remain unselected.
+- After scanning, the user chooses Trash or permanent deletion. Permanent deletion requires a separate confirmation showing the count, space, and selected item names.
+- Actions accept only current scanner results and respect exclusions and protected paths. Items already in Trash are always treated as permanent deletions.
+- PrivacyScanner also includes Firefox profile history and cookie databases and marks them as personal data.
+- Dashboard cards use uniform row heights and keep longer text readable.
+- Space Lens compares excluded paths after trimming trailing slashes and invalidates incompatible snapshots. A new scan is required the first time after the fix.
 
-## Vincoli e non obiettivi
+## Constraints and non-goals
 
-- Nessuna cancellazione automatica durante o subito dopo la scansione.
-- Nessun elemento di sistema, percorso escluso o radice di cartella può diventare cancellabile.
-- Non si cambia il flusso di disinstallazione app, recupero file, formattazione dischi o quarantena malware.
-- Non si aggiungono dipendenze esterne.
+- Never delete automatically during or immediately after a scan.
+- System items, excluded paths, and folder roots must never become deletable.
+- Do not change app-uninstall, file-recovery, disk-formatting, or malware-quarantine flows.
+- Do not add external dependencies.

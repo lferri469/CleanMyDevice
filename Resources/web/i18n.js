@@ -212,6 +212,21 @@
     "Apri strumento": "Open tool",
     "Elimina definitivamente": "Delete permanently",
     "Già nel Cestino": "Already in Trash",
+    "Utility disco": "Disk Utility", "Utility Disco": "Disk Utility",
+    "Pronto": "Ready", "Analizza": "Scan", "Soglia 100 MB": "100 MB threshold",
+    "Confronto SHA-256": "SHA-256 comparison", "Inventario": "Inventory",
+    "App e residui": "Apps and leftovers", "Browser e recenti": "Browsers and recent items",
+    "Adware e persistenza": "Adware and persistence", "S.M.A.R.T. e capacità": "S.M.A.R.T. and capacity",
+    "Collega Android, iPhone e backup": "Connect Android, iPhone, or backups",
+    "Mappa dello spazio": "Storage map", "Avvio e memoria": "Startup and memory",
+    "Dispositivo": "Device", "Telefono collegato": "Phone connected", "Nessun telefono": "No phone connected",
+    "Collega Android o iPhone via USB": "Connect an Android or iPhone via USB",
+    "Android, iPhone e backup": "Android, iPhone, and backups",
+    "Spazio disco": "Disk storage", "Volume di avvio": "Startup volume", "Dettagli": "Details",
+    "Apri log": "Open log", "Nessuna analisi": "No scan yet",
+    "Log solo in ~/Library/Logs/CleanMyDevice.log": "Log stored only at ~/Library/Logs/CleanMyDevice.log",
+    "Progetto indipendente e clean-room. Ispirato alle categorie funzionali di CleanMyMac e Disk Drill; nessun codice, asset o marchio di terzi.": "Independent clean-room project inspired by CleanMyMac and Disk Drill feature categories; no third-party code, assets, or trademarks.",
+    "Progetto indipendente, senza telemetria e senza rete.": "Independent project with no telemetry or network access.",
     "Questa eliminazione è irreversibile. Controlla l'elenco prima di confermare.": "This deletion cannot be undone. Review the list before confirming.",
     "elementi sono già nel Cestino e verranno eliminati definitivamente; gli altri saranno spostati nel Cestino.": "items are already in Trash and will be permanently deleted; the rest will be moved to Trash.",
     "La selezione include cronologia o cookie. I browser dovrebbero essere chiusi prima della pulizia.": "The selection includes browser history or cookies. Close browsers before cleanup."
@@ -231,6 +246,18 @@
     if (match) return text.replace(trimmed, `${match[1]} items are already in Trash and will be permanently deleted; the rest will be moved to Trash.`);
     match = trimmed.match(/^Ciao,\s+(.+)$/);
     if (match) return text.replace(trimmed, `Hello, ${match[1]}`);
+    match = trimmed.match(/^Non ci sono file sopra (.+?) con questo filtro per età\.$/);
+    if (match) return text.replace(trimmed, `There are no files over ${match[1]} that match this age filter.`);
+    match = trimmed.match(/^(.+?) · Il tuo Mac ha bisogno di una rinfrescata\?$/);
+    if (match) return text.replace(trimmed, `${match[1]} · Could your Mac use a refresh?`);
+    match = trimmed.match(/^Spazio quasi esaurito\.\s+Restano\s+(.+?)\s+su\s+(.+?)\.\s+Avvia Smart Scan per liberare cache e file temporanei\.$/);
+    if (match) return text.replace(trimmed, `Almost out of storage. ${match[1]} free of ${match[2]}. Run Smart Scan to clear caches and temporary files.`);
+    match = trimmed.match(/^Restano\s+(.+?)\s+su\s+(.+?)\.\s+Avvia Smart Scan per liberare cache e file temporanei\.$/);
+    if (match) return text.replace(trimmed, `${match[1]} free of ${match[2]}. Run Smart Scan to clear caches and temporary files.`);
+    match = trimmed.match(/^([\d.,]+)\s+GB liberi di\s+([\d.,]+)\s+GB$/);
+    if (match) return text.replace(trimmed, `${match[1]} GB free of ${match[2]} GB`);
+    match = trimmed.match(/^([\d.,]+)\s+GB liberi$/);
+    if (match) return text.replace(trimmed, `${match[1]} GB free`);
     match = trimmed.match(/^Trovati\s+(\d+)\s+file\s+su\s+([\d.,]+)\s+elementi(.*)$/);
     if (match) return text.replace(trimmed, `Found ${match[1]} files across ${match[2]} items${match[3] ? " · reached the result or scan limit" : ""}`);
     match = trimmed.match(/^Analizzati\s+([\d.,]+)\s+elementi\s+·\s+([\d.,]+)\s+risultati$/);

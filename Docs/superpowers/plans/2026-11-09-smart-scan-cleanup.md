@@ -1,34 +1,34 @@
-# Revisione Smart Scan e pulizia Implementation Plan
+# Smart Scan Review and Cleanup — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Follow the `superpowers:executing-plans` skill and implement this plan task by task. Track progress with the checkboxes below.
 
-**Goal:** Rendere visibili e selezionabili i risultati Smart Scan per categoria, con scelta esplicita tra Cestino ed eliminazione definitiva.
+**Goal:** Show and let users select Smart Scan results by category, with an explicit choice between Trash and permanent deletion.
 
-**Architecture:** Il backend mantiene le scansioni correnti per junk, file grandi e privacy. L'interfaccia Smart Scan riusa tali risultati in un unico riepilogo raggruppato e invia ID selezionati più modalità di pulizia. Il servizio di pulizia valida ogni elemento contro il tipo di scansione e i percorsi protetti.
+**Architecture:** The backend keeps current scans for junk, large files, and privacy. Smart Scan reuses those results in one grouped summary and sends selected IDs plus the cleanup mode. The cleanup service validates each item against its scan type and protected paths.
 
-**Tech Stack:** Swift 5, AppKit, HTML/CSS/JavaScript locale in WKWebView.
+**Tech stack:** Swift 5, AppKit, local HTML/CSS/JavaScript in WKWebView.
 
-**Spec:** `docs/superpowers/specs/2026-11-09-smart-scan-and-space-lens.md`
+**Spec:** `Docs/superpowers/specs/2026-11-09-smart-scan-and-space-lens.md`
 
-## Global Constraints
+## Global constraints
 
-- macOS 14 o successivo; nessuna dipendenza aggiuntiva.
-- La scansione non modifica i file.
-- Cronologia e cookie non sono mai selezionati automaticamente.
-- L'eliminazione definitiva richiede selezione manuale e conferma esplicita.
-- Esclusioni persistenti e percorsi protetti continuano a prevalere.
+- macOS 14 or later; no additional dependencies.
+- Scanning does not modify files.
+- History and cookies are never selected automatically.
+- Permanent deletion requires manual selection and explicit confirmation.
+- Persistent exclusions and protected paths always take precedence.
 
-## Review Focus
+## Review focus
 
-- Cookie e cronologia: presenti in elenco, deselezionati di default e selezionabili solo con consenso esplicito.
-- Elementi già nel Cestino: restano marcati come eliminazione definitiva, mai presentati come spostabili nuovamente nel Cestino.
-- Directory annidate selezionate insieme ai figli: rimozione delle duplicazioni annidate prima della pulizia.
-- Elementi scomparsi o esclusi dopo la scansione: errore per singolo elemento senza eliminare altro.
-- Risultati che eccedono il primo gruppo visibile: tutti consultabili nel dettaglio Smart Scan.
+- Cookies and history appear in the list, are unselected by default, and can be selected only with explicit consent.
+- Items already in Trash remain marked for permanent deletion and are never presented as movable to Trash again.
+- If a directory and its child are selected together, remove nested duplicates before cleanup.
+- If an item disappears or becomes excluded after scanning, report an item-level error without deleting anything else.
+- Every result beyond the first visible group remains available in Smart Scan details.
 
 ---
 
-### Task 1: Elenco completo dei risultati Smart Scan
+### Task 1: Full Smart Scan results list
 
 **Files:**
 - Modify: `Resources/web/app.js`
@@ -36,16 +36,16 @@
 - Modify: `Sources/Services/PrivacyScanner.swift`
 
 **Interfaces:**
-- Consumes: snapshot `junk.groups`, `large`, `privacy` già forniti dal backend.
-- Produces: gruppi Smart Scan per junk, file grandi e privacy; righe per ogni candidato; Firefox history/cookie come elementi `.review` non selezionati.
+- Consumes: `junk.groups`, `large`, and `privacy` snapshots already supplied by the backend.
+- Produces: Smart Scan groups for junk, large files, and privacy; one row per candidate; Firefox history/cookies as unselected `.review` items.
 
-- [ ] Aggiungere i percorsi browser Firefox per cronologia e cookie alla scansione per profilo, preservando `risk: .review` e `selected: false`.
-- [ ] Renderizzare in Smart Scan i gruppi di junk, file grandi e privacy usando i rispettivi insiemi di selezione esistenti.
-- [ ] Mostrare tutti gli elementi dei gruppi nel dettaglio Smart Scan e conservare i pulsanti per aprire le pagine di categoria.
-- [ ] Impostare l'altezza uniforme delle schede di riepilogo dashboard e gestire testo lungo senza disallineare la riga.
-- [ ] Ricompilare l'app e controllare che l'interfaccia si avvii.
+- [ ] Add Firefox profile history and cookie paths to scanning, preserving `risk: .review` and `selected: false`.
+- [ ] Render junk, large-file, and privacy groups in Smart Scan using their existing selection sets.
+- [ ] Show every group item in Smart Scan details and keep the buttons that open category pages.
+- [ ] Give Dashboard summary cards a uniform height and handle long text without misaligning the row.
+- [ ] Rebuild the app and check that the interface starts.
 
-### Task 2: Modalità di pulizia esplicita
+### Task 2: Explicit cleanup mode
 
 **Files:**
 - Modify: `Sources/Core/Safety.swift`
@@ -55,12 +55,12 @@
 - Modify: `Resources/web/styles.css`
 
 **Interfaces:**
-- Consumes: ID delle righe selezionate nei risultati correnti.
-- Produces: comando `clean` con `mode` uguale a `trash` o `permanent`; validazione permanente limitata a elementi scannerizzati e percorsi non protetti.
+- Consumes: IDs of rows selected in current scan results.
+- Produces: a `clean` command with `mode` set to `trash` or `permanent`; permanent deletion is validated against scanned items and unprotected paths.
 
-- [ ] Distinguere la modalità scelta dall'utente dal marcatore esistente `ScanItem.permanent`, che indica gli elementi già nel Cestino.
-- [ ] Aggiungere pulizia permanente per candidati selezionati di junk, privacy e file grandi, con validazione diversa per ciascuno scope e controllo delle esclusioni.
-- [ ] Mantenere il comportamento Cestino per impostazione predefinita e la cancellazione intrinsecamente definitiva per gli elementi già nel Cestino.
-- [ ] Presentare due azioni separate; l'azione permanente apre una conferma che mostra gli elementi e chiarisce che non sono recuperabili.
-- [ ] Dopo ogni operazione, rimuovere dalla UI solo i percorsi riusciti e aggiornare conteggi e spazio.
-- [ ] Ricompilare l'app e controllare che si avvii.
+- [ ] Separate the user-selected cleanup mode from the existing `ScanItem.permanent` marker, which means an item is already in Trash.
+- [ ] Add permanent cleanup for selected junk, privacy, and large-file candidates, with scope-specific validation and exclusion checks.
+- [ ] Keep Trash as the default and preserve permanent deletion for items already in Trash.
+- [ ] Show two separate actions. Permanent deletion opens a confirmation that lists the items and explains they cannot be recovered.
+- [ ] After each operation, remove only successful paths from the UI and update counts and storage.
+- [ ] Rebuild the app and check that it starts.

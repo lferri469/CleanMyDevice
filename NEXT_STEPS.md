@@ -1,358 +1,357 @@
-# CleanMyDevice — Cosa manca e prossimi passi
+# CleanMyDevice — Current Gaps and Next Steps
 
-> Aggiornato: 9 novembre 2026
-> Stato: **v1.6.1 — aggiunta scansione raw APFS/HFS+ in sola lettura con destinazione obbligatoria su disco fisico diverso**
-> Riferimenti: CleanMyMac 5.7.3, Disk Drill 6.3, REA (morluto/rea)
-
----
-
-## ▶︎ Da fare adesso (in ordine)
-
-> Lista breve e operativa. Il dettaglio completo è nelle sezioni sotto.
-
-1. **Build v1.6.1** ✅ — compilata, firmata con l’identità locale stabile; self-test **57 PASS / 0 FAIL**. Aggiornati gli screenshot di Ricerca file e Recupero file. La verifica visiva interattiva resta da fare quando il Mac è sbloccato.
-2. **Accesso completo al disco** — manca ancora sul Mac. Va abilitato dall’utente in Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco, poi riavviare l’app. macOS non permette di preconcederlo durante una normale installazione. Recupero file, Ricerca file e Utility Disco hanno un collegamento diretto alle impostazioni.
-3. **Privilegi amministratore per funzione** ✅ — Ricerca file può chiedere la password e leggere come amministratore in sola lettura; Recupero file chiede la password solo dopo un errore di accesso e riprova sul Cestino; ripristino, Utility Disco, manutenzione e azioni di sistema richiedono l’autorizzazione macOS quando serve. L’app grafica resta sempre nella sessione utente; Accesso completo al disco resta separato.
-4. **Prova reale delle azioni** (non automatizzabili senza toccare dati veri): Svuota Cestino, "Rimetti al suo posto", disattiva/riattiva un elemento di avvio utente, una manutenzione con password e formattazione/partizionamento solo su un disco di prova vuoto.
-4. **Centro errori** ✅ — pannello unico per permessi mancanti, cartelle non leggibili e operazioni fallite, con apertura diretta del log.
-5. **File grandi: filtri** ✅ — soglia regolabile (50 MB–5 GB) e filtri per ultima apertura (6/12 mesi). I file senza data di accesso restano esclusi dai filtri per età. L’ordinamento per data resta da fare.
-6. **Duplicati: anteprime** ✅ — confronto affiancato per foto e video prima di scegliere, verificato nell’app con anteprime caricate. Mostra fino a quattro copie per gruppo; per i video usa un fotogramma a 1 secondo.
-7. **Space Lens: analisi completa di Macintosh HD** e memoria dell'ultima analisi. Implementati Macintosh HD come radice predefinita e salvataggio/ripristino della mappa. Verifica reale e screenshot restano da rifare: la scansione si è fermata a 9/11 cartelle per oltre 12 minuti; il Mac si è bloccato prima della verifica finale.
-8. **Protezione**: scansione pianificata + notifiche (agente in background opzionale) (P1, L).
-9. **Malware**: rimozione completa con `launchctl bootout` + quarantena, regole aggiornabili da file locale (P1, L).
-10. **Dark mode** (P1, M). Lingua automatica/manuale italiano-inglese aggiunta in v1.3.
-11. **Menu bar** ✅ — icona app e popover verificati sul Mac; resta disponibile a finestra principale chiusa. Mostra spazio, memoria, pressione, processo più attivo, permessi, dischi esterni, ultimo controllo malware e Smart Scan rapido. Screenshot: `Docs/menuBar.png`. Il controllo malware è manuale, senza monitoraggio continuo.
-12. **Recupero da schede SD/USB**: parser FAT/exFAT, voci di directory e nomi originali (P1, XL). La scansione raw attuale si limita ad APFS/HFS+ montati.
-
-13. **Utility Disco** ✅ — formattazione e creazione di 2–3 partizioni sui soli dischi esterni fisici; blocco del disco di avvio e di quello che ospita l’app, conferma digitando l’identificativo, password amministratore richiesta da macOS.
-14. **Duplicati** ✅ — selezione manuale del singolo file duplicato. Il comando di gruppo seleziona solo le copie raccomandate e non tocca la cartella che le contiene.
-15. **Monitor processi** ✅ — tabella aggiornata ogni 5 secondi e ordinabile cliccando sulle intestazioni; include processo, PID/PPID, CPU, memoria residente/virtuale, utente, stato e durata. GPU mostra N/D perché il campionamento per processo di macOS richiede privilegi amministratore. Terminazione confermata e limitata ai processi dell'utente, con protezione dei componenti essenziali di macOS.
-
-Fuori ambito per scelta: notarizzazione e account Apple Developer (app solo locale).
+> Updated: December 2, 2026
+> Status: **v1.6.1 — read-only raw APFS/HFS+ scan with a required destination on a different physical drive**
+> References: CleanMyMac 5.7.3, Disk Drill 6.3, REA (`morluto/rea`)
 
 ---
 
-## 0. Sintesi esecutiva
+## ▶︎ Immediate follow-ups
 
-CleanMyDevice oggi è un **MVP reale**, non un mockup: scansiona il Mac, mostra risultati veri, sposta nel Cestino, mette in quarantena, legge S.M.A.R.T., rileva Android via ADB, analizza backup iOS e offre recupero da Cestino, backup, immagini e carving raw APFS/HFS+.
+> Short, actionable list. The sections below contain the detailed roadmap.
 
-Non è ancora un sostituto completo di CleanMyMac + Disk Drill. La differenza principale non è l'interfaccia: sono **profondità di scansione, privilegi controllati, database di regole, recupero filesystem, protezione continua, aggiornamenti e rifinitura**.
+1. **Build v1.6.1** ✅ — built and signed with the stable local identity; self-test: **57 PASS / 0 FAIL**. File Search and File Recovery screenshots were refreshed. Interactive visual review still needs to be completed when the Mac is unlocked.
+2. **Full Disk Access** ✅ — enabled on the development Mac. macOS requires the user to grant this permission in **System Settings → Privacy & Security → Full Disk Access**, then restart the app. File Recovery, File Search, and Disk Utility include a shortcut to these settings.
+3. **Per-operation administrator privileges** ✅ — File Search can ask for a password and read as administrator in read-only mode; File Recovery asks only after an access error and retries the Trash scan. Restore, Disk Utility, maintenance, and system actions request macOS authorization when needed. The GUI remains in the user session; Full Disk Access is a separate permission.
+4. **Real action checks** — require real data and are not automated: Empty Trash, Put Back, disable/enable a user startup item, run password-protected maintenance, and format/partition only an empty test drive.
+5. **Error Center** ✅ — one panel for missing permissions, unreadable folders, and failed operations, with a direct link to the log.
+6. **Large Files filters** ✅ — adjustable 50 MB–5 GB threshold and last-opened filters (6/12 months). Files without an access date are excluded from age filters. Date sorting remains to be done.
+7. **Duplicate previews** ✅ — side-by-side photo/video comparisons before selection, checked in the app with previews loaded. Up to four copies per group; video preview uses a frame at one second.
+8. **Full Macintosh HD Space Lens scan** — Macintosh HD is the default root, and the map is saved/restored. The real scan and screenshot need another review: one scan stopped at 9/11 folders for over 12 minutes and the Mac froze before final verification.
+9. **Protection** — scheduled scans and notifications through an optional background agent (P1, L).
+10. **Malware** — full removal through `launchctl bootout` plus quarantine, with rules updateable from a local file (P1, L).
+11. **Dark mode** (P1, M). Automatic/manual Italian-English language selection was added in v1.3.
+12. **Menu bar** ✅ — app icon and popover checked on Mac; available while the main window is closed. Shows storage, memory, pressure, busiest process, permissions, external drives, latest malware check, and quick Smart Scan. Screenshot: `Docs/menuBar.png`. Malware checks are manual, with no continuous monitoring.
+13. **SD/USB recovery** — FAT/exFAT parser, directory entries, and original names (P1, XL). Current raw scan is limited to mounted APFS/HFS+.
+14. **Disk Utility** ✅ — format and create two or three partitions on external physical drives only. The startup drive and the drive containing the app are blocked; confirmation requires typing the drive identifier, and macOS requests an administrator password.
+15. **Duplicates** ✅ — manual selection of an individual duplicate file. The group action selects only recommended copies and does not touch the folder containing them.
+16. **Process Monitor** ✅ — table refreshed every five seconds and sortable by column; includes process, PID/PPID, CPU, resident/virtual memory, user, state, and duration. GPU shows N/A because per-process sampling on macOS requires administrator privileges. Quitting is confirmed, limited to the user's processes, and protects essential macOS components.
 
-Stima realistica per arrivare a una **parità funzionale percepita**: 3–5 mesi di lavoro di una persona con assistenza AI, oppure 6–10 settimane con 2–3 sviluppatori. La parità 1:1 assoluta non è un obiettivo ragionevole: i due prodotti di riferimento hanno anni di sviluppo, helper privilegiati, database proprietari, ricerca sul recupero dati e design team dedicati.
+Deliberately out of scope: notarization and an Apple Developer account (the app is currently local-only).
 
 ---
 
-## 1. Cosa funziona già (v1.1)
+## 0. Executive summary
 
-Novità rispetto alla prima build:
+CleanMyDevice is now a **working MVP**, not a mockup. It scans the Mac, shows real results, moves items to Trash, quarantines suspicious files, reads S.M.A.R.T., detects Android through ADB, analyzes iOS backups, and offers recovery from Trash, backups, disk images, and raw APFS/HFS+ carving.
 
-- [x] Onboarding guidato con spiegazione dei permessi e della sicurezza.
-- [x] Esclusioni persistenti ("non toccare mai") applicate a scanner e cleaner.
-- [x] Quarantena con manifest e ripristino nella posizione originale o in Download.
-- [x] Icone 3D originali generate con Blender 5.2, integrate in card e header.
-- [x] UI 1.1: sidebar glossy, card glass, anello con orbite, gradienti, micro-animazioni.
-- [x] CI (`Tests/run-tests.sh` + GitHub Actions) e 30 self-test PASS.
-- [x] 3D icon build riproducibile (`Tools/build_3d_icons.sh`).
-- [x] Hotfix **Svuota Cestino**: diagnosi permessi, messaggio esplicito e fallback Finder.
-- [x] Hotfix **Salute disco** su macOS 26: path `diskutil`, spazio APFS, file system, S.M.A.R.T., FileVault e tipo volume.
-- [x] Hotfix **finestra trascinabile** con drag strip nativo sopra la WebView.
-- [x] Hotfix **permessi live**: ricontrollo al ritorno da Impostazioni, pulsante Ricontrolla e **Riavvia app** per applicare TCC; il banner sparisce quando il permesso è attivo.
-- [x] Verifica drag reale della finestra con evento mouse sintetico: la finestra si sposta.
-- [x] **File grandi** su tutte le cartelle home + volumi esterni + Musica via Spotlight, senza accesso diretto alla Media Library.
-- [x] **Duplicati** su home + volumi esterni, filtro Trash/Library/Music, hashing campionato per file >64 MB, copie non preselezionate.
-- [x] **Space Lens**: mappa a ciambella interattiva con drill-down, percorso a briciole, elenco con percentuali, consigli per cartella (cache rigenerabili, dati app, cartelle personali), spostamento nel Cestino; analisi di Inizio, di ogni disco o di una cartella a scelta. La mappa viene salvata localmente e ripristinata all'avvio. Home (900 mila file, 98 GB) misurata in ~17 s con scansione parallela; l'analisi completa di Macintosh HD resta da validare.
-- [x] **Prestazioni**: memoria usata/compressa/swap e pressione reale, app che usano più memoria con "Chiudi", elementi di avvio (LaunchAgents/Daemons) con consiglio, rilevamento orfani, disattiva/riattiva (password per quelli di sistema), rimozione degli orfani utente; manutenzione: DNS, "Apri con", Spotlight, snapshot locali, Quick Look, Dock/Finder.
-- [x] **Sidebar compatta** per finestre basse (più voci senza tagliare il riquadro del disco).
-- [x] **Consigli sui file** (File grandi e Duplicati): sistema/personale, "Consigliato rimuovere / Da valutare / Meglio evitare" con motivazione, filtri, selezione dei soli consigliati, avviso in conferma, scelta intelligente della copia da conservare.
-- [x] **Firma locale stabile**: i permessi TCC (Accesso completo al disco, Apple Music) non vengono più richiesti a ogni build.
-- [x] **Recupero file riprogettato**: solo file eliminati realmente recuperabili, con nome, tipologia e data; Cestino di tutti i dischi con posizione originale (".DS_Store" del Finder) e "Rimetti al suo posto"; Time Machine / snapshot APFS; carving solo con fine verificata; filtri per periodo, tipologia e nome.
-- [x] **Scansione raw APFS/HFS+**: helper amministratore monouso, apertura raw in sola lettura, mappatura a blocchi (senza assumere che macOS restituisca lunghezze degli extent), carving di firme supportate e recupero su disco fisico diverso. I file compressi non esposti da macOS vengono saltati e segnalati. Non è un parser APFS completo: risultati senza nomi originali, da verificare; cifratura, TRIM e frammentazione possono impedire il recupero.
-- [x] **Duplicati su tutti i dischi e tutti i tipi di file**: scelta dischi, dimensione minima, filtri per tipo/disco, paginazione, esclusione dell'interno delle app.
-- [x] **Flicker UI**: rimossa l'animazione di pagina a ogni render, ridotta la sfocatura, eliminati render doppi dopo le scansioni.
-- [x] **Ricerca file avanzata**: cartella scelta, nome contiene/inizia/finisce con, tipo, fasce dimensionali, file nascosti e apertura nel Finder; scansione in sola lettura.
-- [x] **Lingua app**: rilevamento automatico dalla lingua di macOS, selezione italiano/inglese nelle Impostazioni e localizzazione dell'interfaccia.
-- [x] **Monitor processi**: elenco per PID con CPU, memoria residente/virtuale, utente, processo padre, stato e durata; aggiornamento automatico, ricerca, ordinamento e terminazione confermata con protezione dei processi di sistema.
+It is not a full replacement for CleanMyMac + Disk Drill. The main gaps are **scan depth, controlled privileges, rule databases, file-system recovery, continuous protection, updates, and polish**.
 
-| Area | Stato |
+Estimated effort to reach **perceived feature parity**: 3–5 months for one developer with AI assistance, or 6–10 weeks for 2–3 developers. Absolute 1:1 parity is not a reasonable target: the reference products have years of development, privileged helpers, proprietary databases, recovery research, and dedicated design teams.
+
+---
+
+## 1. What already works
+
+Implemented since the first build:
+
+- [x] Guided onboarding explains permissions and safety.
+- [x] Persistent “never touch” exclusions are enforced by scanners and cleanup.
+- [x] Quarantine has a manifest and restores to the original location or Downloads.
+- [x] Original 3D icons made with Blender 5.2 are used in cards and headers.
+- [x] UI 1.1: glossy sidebar, glass cards, orbital scan ring, gradients, and micro-animations.
+- [x] CI (`Tests/run-tests.sh` + GitHub Actions) and 30 passing self-tests.
+- [x] Reproducible 3D icon build (`Tools/build_3d_icons.sh`).
+- [x] **Empty Trash** permission diagnosis, clear error message, and Finder fallback.
+- [x] **Disk Health** fix for macOS 26: `diskutil` paths, APFS space, file system, S.M.A.R.T., FileVault, and volume type.
+- [x] **Draggable window** using a native drag strip above the WebView.
+- [x] **Live permissions:** recheck after returning from Settings, a Check Again button, and **Restart app** to apply TCC changes. The banner disappears when the permission is enabled.
+- [x] Real window-drag check with a synthesized mouse event.
+- [x] **Large Files** scans home folders, external volumes, and Music via Spotlight, without direct access to the Media Library.
+- [x] **Duplicates** scans Home and external volumes, filters Trash/Library/Music, samples hashes for files over 64 MB, and leaves copies unselected by default.
+- [x] **Space Lens:** interactive donut map with drill-down, breadcrumbs, percentages, folder recommendations (regenerable caches, app data, personal folders), and move-to-Trash action. Scans Home, any drive, or a chosen folder. The map is saved locally and restored on launch. A Home scan (900,000 files, 98 GB) took about 17 seconds with parallel scanning; a full Macintosh HD scan still needs validation.
+- [x] **Performance:** used/compressed memory, swap and pressure; high-memory apps with a Quit action; startup items (LaunchAgents/Daemons) with recommendations; orphan detection; disable/enable (password for system items); remove user orphans; maintenance for DNS, Open With, Spotlight, local snapshots, Quick Look, Dock, and Finder.
+- [x] **Compact sidebar** for short windows, showing more entries without clipping the drive card.
+- [x] **File recommendations** in Large Files and Duplicates: system/personal classification; “Recommended to remove / Review / Avoid” with reasons; filters; select-recommended action; confirmation warning; and smart choice of which duplicate to keep.
+- [x] **Stable local signature:** TCC permissions (Full Disk Access, Apple Music) are not requested again on every build.
+- [x] **Redesigned File Recovery:** show only deleted files considered recoverable, with name, type, and date; Trash on all drives with original locations (`.DS_Store`) and Put Back; Time Machine/APFS snapshots; verified carving end points; filters for date range, type, and name.
+- [x] **Raw APFS/HFS+ scan:** one-time administrator helper, read-only raw access, block mapping (without assuming macOS returns extent lengths), supported-signature carving, and recovery to another physical drive. Compressed files not exposed by macOS are skipped and reported. This is not a full APFS parser: candidates lack original names and need review; encryption, TRIM, and fragmentation can prevent recovery.
+- [x] **Duplicates on all drives and file types:** drive selection, minimum size, type/drive filters, pagination, and exclusion of app contents.
+- [x] **UI flicker fix:** removed page animation on every render, reduced blur, and removed duplicate post-scan renders.
+- [x] **Advanced File Search:** chosen folder, name contains/starts/ends with, type, size ranges, hidden files, Finder reveal, and read-only scanning.
+- [x] **App language:** automatic macOS language detection or manual Italian/English selection in Settings.
+- [x] **Process Monitor:** PID list with CPU, resident/virtual memory, user, parent process, state, and duration; auto-refresh, search, sorting, and confirmed termination with system-process protection.
+
+| Area | Current coverage |
 | --- | --- |
-| Smart Scan | Cache, file grandi, privacy, malware, dischi in un unico flusso |
-| System Junk | Cache utente, log, Cestino, Xcode, supporto iOS, backup iOS, Mail Downloads, npm/pnpm |
-| File grandi | Soglia 50 MB–5 GB, filtri ultima apertura 6/12 mesi, home + volumi esterni + Musica via Spotlight, Finder, Cestino |
-| Ricerca file | Home o cartella/disco scelto, nome, tipo, fasce di dimensione, nascosti, Finder |
-| Lingua | Automatico da macOS oppure selezione Italiano/English nelle Impostazioni |
-| Duplicati | SHA-256 su home + esterni, campione per file >64 MB, copie non preselezionate, anteprime affiancate foto/video |
-| Applicazioni | Inventario, icone reali, dimensioni, ultimo uso, residui, disinstallazione |
-| Privacy | Safari, Chrome, Brave, Edge, Arc, Firefox, recenti macOS |
-| Malware | Euristiche LaunchAgents/Daemons, plugin, estensioni, quarantena locale |
-| Salute disco | Capacità, purgeable, S.M.A.R.T., FileVault, volumi |
-| Telefono | Android ADB (storage, cartelle, backup foto, trim cache), iOS USB/backup |
-| Recupero | Cestino di tutti i dischi, Time Machine/snapshot APFS, carving immagini e raw APFS/HFS+ con autorizzazione; destinazione su altro disco fisico |
-| UI | Sidebar scura, hero con anello, card glass, icone 3D, orbite, gradienti, micro-animazioni |
-| Sicurezza | Allowlist, Cestino, conferme, privilegi solo su richiesta macOS, niente rete, log locale |
-| Test | 57 self-test PASS (Space Lens, memoria e processi inclusi), inclusi carving verificato, "Rimetti al suo posto", categorie e filtri per età |
+| Smart Scan | Caches, large files, privacy, malware, and drives in one flow |
+| System Junk | User caches, logs, Trash, Xcode, iOS support/backups, Mail Downloads, npm/pnpm |
+| Large Files | 50 MB–5 GB threshold, 6/12-month filters, Home + external drives + Music via Spotlight, Finder, Trash |
+| File Search | Home or selected folder/drive, name, type, size ranges, hidden files, Finder |
+| Language | Automatic from macOS or Italian/English in Settings |
+| Duplicates | SHA-256 on Home + external drives, sampling for files over 64 MB, no default selection, side-by-side photo/video previews |
+| Applications | Inventory, real icons, sizes, last used, leftovers, uninstall |
+| Privacy | Safari, Chrome, Brave, Edge, Arc, Firefox, macOS recent items |
+| Malware | LaunchAgents/Daemons, plugins, extensions, heuristics, local quarantine |
+| Disk Health | Capacity, purgeable space, S.M.A.R.T., FileVault, volumes |
+| Phone | Android ADB (storage, folders, photo backup, cache trim), iOS USB/backups |
+| Recovery | Trash on all drives, Time Machine/APFS snapshots, image and raw APFS/HFS+ carving with authorization; save to another physical drive |
+| UI | Dark sidebar, scan-ring hero, glass cards, 3D icons, orbits, gradients, micro-animations |
+| Safety | Allowlist, Trash, confirmations, macOS authorization when required, no network, local log |
+| Self-test | 57 PASS, including Space Lens, memory/processes, verified carving, Put Back, categories, and age filters |
 
 ---
 
-## 2. Gap vs CleanMyMac 5
+## 2. Gaps versus CleanMyMac 5
 
-Legenda: **P0** = necessario per un prodotto usabile; **P1** = parità percepita; **P2** = rifinitura/avanzato. Stima: S ≤ 1 giorno, M 2–5 giorni, L 1–2 settimane, XL 3–6 settimane.
+**P0** = needed for a usable product; **P1** = perceived parity; **P2** = advanced/polish. Estimates: S ≤ 1 day, M 2–5 days, L 1–2 weeks, XL 3–6 weeks.
 
-| Funzione CleanMyMac | Stato CleanMyDevice | Cosa manca | Priorità | Stima |
+| CleanMyMac feature | CleanMyDevice status | Remaining work | Priority | Estimate |
 | --- | --- | --- | --- | --- |
-| Smart Care | Parziale | Punteggio di salute, flusso guidato "pulisci tutto", cronologia, notifiche | P1 | M |
-| System Junk | Parziale | Scansione profonda contenitori app, cache di sistema leggibili, vecchi installer, linguaggi/architetture non usate, regole versionate | P1 | L |
-| Mail Attachments | Parziale | Database Mail, allegati per account, anteprima, selezione per data | P1 | M |
-| Trash Bins | Base | Cestini di volumi esterni, .Trashes, ripristino | P1 | S |
-| Large & Old Files | Parziale | Esclusioni, anteprima, ordinamento per data | P1 | M |
-| Duplicates | Parziale | Foto/iCloud, regole automatiche, esclusione cartelle | P1 | L |
-| Applications | Parziale | Login item, background items, ricevute pkg, App Store, aggiornamenti, residui completi | P1 | L |
-| Privacy | Parziale | Cookie per sito, profili multipli, estensioni, clipboard, recenti per app, ripristino | P1 | M |
-| Malware Removal | Euristico | Definizioni firmate/aggiornabili, quarantena con ripristino, `launchctl` unload, scansione pianificata | P0 | L |
-| Protection | Assente | Monitoraggio continuo, notifiche, protezione download, background agent | P2 | XL |
-| Performance | **Fatto v1.2** | Background items di macOS (richiede `sfltool`/root), CPU nel tempo | P2 | M |
-| Space Lens | **Fatto v1.2** | Più anelli concentrici, analisi del volume intero con privilegi, cache dell'ultima analisi | P2 | M |
-| Shredder | Assente | Cancellazione sicura con avvisi SSD/TRIM | P2 | M |
-| Menu bar | **Fatto v1.2** | Spazio, memoria, processo, permessi, volumi, malware su richiesta, Smart Scan e collegamenti rapidi; screenshot `Docs/menuBar.png` | P2 | M |
-| Scheduler | Assente | Pulizia pianificata, notifiche | P2 | M |
-| Localizzazione | Solo italiano | Inglese e altre lingue, plurali, date | P1 | M |
-| Onboarding | **Fatto v1.1** | Spiegazione permessi, sicurezza, primo scan | — | — |
-| Accessibilità | Parziale | VoiceOver completo, focus, contrasto, reduced motion | P0 | M |
-| Dark mode | Assente | Tema scuro nativo | P1 | M |
-| Aggiornamenti | Assente | Sparkle/firma, canale beta, changelog | P1 | M |
-| Notarizzazione | Assente | Developer ID, hardened runtime, notarizzazione | P0 | S |
+| Smart Care | Partial | Health score, guided “clean everything” flow, history, notifications | P1 | M |
+| System Junk | Partial | Deep app-container scans, readable system caches, old installers, unused languages/architectures, versioned rules | P1 | L |
+| Mail Attachments | Partial | Mail database, per-account attachments, preview, date selection | P1 | M |
+| Trash Bins | Basic | External volume Trash, `.Trashes`, integrated restore | P1 | S |
+| Large & Old Files | Partial | Exclusions, preview, date sorting | P1 | M |
+| Duplicates | Partial | Photos/iCloud, automatic rules, folder exclusions | P1 | L |
+| Applications | Partial | Login/background items, pkg receipts, App Store, updates, full leftover coverage | P1 | L |
+| Privacy | Partial | Per-site cookies, multiple profiles, extensions, clipboard, per-app recent items, restore | P1 | M |
+| Malware Removal | Heuristic | Signed/updateable definitions, restorable quarantine, `launchctl` unload, scheduled scan | P0 | L |
+| Protection | Missing | Continuous monitoring, notifications, download protection, background agent | P2 | XL |
+| Performance | **Done in v1.2** | macOS background items (`sfltool`/root required), CPU over time | P2 | M |
+| Space Lens | **Done in v1.2** | More concentric rings, privileged full-volume scan, last-scan cache | P2 | M |
+| Shredder | Missing | Secure deletion with SSD/TRIM warnings | P2 | M |
+| Menu bar | **Done in v1.2** | Storage, memory, process, permissions, volumes, on-demand malware check, Smart Scan, shortcuts; `Docs/menuBar.png` | P2 | M |
+| Scheduler | Missing | Scheduled cleanup and notifications | P2 | M |
+| Localization | Italian and English UI | More languages, plurals, localized dates | P1 | M |
+| Onboarding | **Done in v1.1** | Permission, safety, and first-scan guidance | — | — |
+| Accessibility | Partial | Full VoiceOver, focus, contrast, reduced motion | P0 | M |
+| Dark mode | Missing | Native dark theme | P1 | M |
+| Updates | Missing | Sparkle/signing, beta channel, changelog | P1 | M |
+| Notarization | Missing | Developer ID, hardened runtime, notarization | P0 | S |
 
-### Funzioni richieste dai riferimenti visivi
+### Features from visual references
 
-Le immagini sono riferimenti per stile e copertura. Le voci già presenti aprono la schermata CleanMyDevice corrispondente; quelle parziali o assenti restano attività da implementare.
+Reference images indicate style and coverage. Existing entries open the corresponding CleanMyDevice screen; partial or missing entries remain implementation work.
 
-| Funzione richiesta | Stato attuale | Schermata/attività |
+| Requested feature | Current status | Screen / work |
 | --- | --- | --- |
-| Pannello nella barra menu | Implementato e verificato sul Mac | Stato Mac, spazio, memoria, processo attivo, permessi, volumi esterni, controllo malware e scorciatoie; screenshot `Docs/menuBar.png` |
-| Cura browser e privacy | Parziale | Privacy: cache, cronologie e recenti; mancano controlli granulari per profilo/sito |
-| Modalità pulizia schermo | Da fare | Overlay temporaneo con uscita sicura da tastiera |
-| Disordine AI | Da fare | Inventario cache/modelli locali con selezione prudente, senza rimozione automatica |
-| Pulizia email e allegati Mail | Parziale | System Junk include Mail Downloads; mancano database Mail, anteprima e filtro data/account |
-| Aggiornamento app | Da fare | Controllo versioni e sorgenti attendibili |
-| Attività di manutenzione | Presente | Prestazioni: DNS, Spotlight, Quick Look, Dock/Finder e snapshot locali |
-| Cestini | Base | Cestino utente; mancano cestini esterni e ripristino integrato per tutti i volumi |
-| Disinstallazione e residui | Parziale | Applicazioni: rimozione app e residui rilevati; copertura da ampliare |
-| Cartella Download | Parziale | File grandi; manca una vista dedicata ai download usati una sola volta |
-| Elementi di login | Presente | Prestazioni: LaunchAgents/Daemons utente e di sistema |
-| Elementi in background | Parziale | Prestazioni; mancano gli elementi registrati dal sistema con `sfltool` |
-| File grandi e vecchi | Presente | File grandi: soglia e filtri di 6/12 mesi |
-| Immagini simili | Da fare | Duplicati confronta contenuto identico; manca il confronto visivo percettivo |
-| Istantanee Time Machine | Parziale | Manutenzione può assottigliare snapshot; Recupero cerca copie disponibili |
-| Permessi app | Da fare | Pannello informativo e collegamento a Impostazioni di Sistema; niente modifica diretta al database TCC |
-| Ricerca duplicati | Presente | Hash SHA-256 su tutti i dischi, con anteprime foto/video |
-| Rilevamento malware | Presente, euristico | Scansione manuale e quarantena; restano regole aggiornabili e gestione completa degli agenti |
-| Spazzatura di sistema | Parziale | System Junk con cache, log, Cestino e aree note; servono regole più ampie e aggiornabili |
+| Menu bar panel | Implemented and checked on Mac | Mac status, storage, memory, active process, permissions, external volumes, malware check, shortcuts; `Docs/menuBar.png` |
+| Browser care and privacy | Partial | Privacy includes caches, history, recent items; per-profile/site controls are missing |
+| Clean screen mode | Planned | Temporary overlay with safe keyboard exit |
+| AI clutter | Planned | Inventory local caches/models with cautious selection; no automatic removal |
+| Email and Mail attachment cleanup | Partial | System Junk includes Mail Downloads; Mail database, previews, and date/account filters are missing |
+| App updates | Planned | Check versions and trusted sources |
+| Maintenance tasks | Present | Performance: DNS, Spotlight, Quick Look, Dock/Finder, local snapshots |
+| Trash bins | Basic | User Trash; external Trash and integrated restore for every volume are missing |
+| Uninstall and leftovers | Partial | Applications removes apps and detected leftovers; coverage should expand |
+| Downloads folder | Partial | Large Files; a dedicated view for one-time downloads is missing |
+| Login items | Present | Performance: user and system LaunchAgents/Daemons |
+| Background items | Partial | Performance; system-registered items through `sfltool` are missing |
+| Large and old files | Present | Large Files with thresholds and 6/12-month filters |
+| Similar images | Planned | Duplicates finds identical content; perceptual visual comparison is missing |
+| Time Machine snapshots | Partial | Maintenance can thin snapshots; Recovery searches available copies |
+| App permissions | Planned | Information panel and System Settings shortcut; no direct TCC database changes |
+| Duplicate search | Present | SHA-256 on all drives with photo/video previews |
+| Malware detection | Present, heuristic | Manual scan and quarantine; updateable rules and complete agent management remain |
+| System junk | Partial | System Junk covers caches, logs, Trash, and known locations; broader updateable rules are needed |
 
 ---
 
-## 3. Gap vs Disk Drill 6
+## 3. Gaps versus Disk Drill 6
 
-| Funzione Disk Drill | Stato CleanMyDevice | Cosa manca | Priorità | Stima |
+| Disk Drill feature | CleanMyDevice status | Remaining work | Priority | Estimate |
 | --- | --- | --- | --- | --- |
-| Quick Scan | Cestino + Time Machine/snapshot | Diff snapshot su tutto il volume dati, non solo cartelle utente | P1 | M |
-| Deep Scan | Carving immagini e raw APFS/HFS+ con firme | Mappa spazio libero nativa, file frammentati, formati e sessioni aggiuntive | P1 | XL |
-| Recupero APFS | Carving raw esplorativo | Superblock, object map, B-tree, free queue, metadati originali, FileVault | P1 | XL |
-| HFS+/NTFS/exFAT | Assente | Parser read-only | P2 | XL |
-| Lost Partitions | Assente | Ricostruzione partizioni | P2 | XL |
-| RAID / NAS / SSH | Assente | Montaggio e scansione remota | P2 | XL |
-| Sessioni | Assente | Salvataggio/caricamento scan, export | P2 | M |
-| Preview / HEX | Base | Anteprima completa, HEX, filtri, ordinamento | P2 | M |
-| Byte-to-byte backup | Assente | Copia a blocchi, SHA-256, bad block | P2 | L |
-| S.M.A.R.T. esteso | Base | Test lunghi, temperatura, settori riallocati, monitoraggio | P2 | M |
-| Data protection | Assente | Monitoraggio continuo, snapshot | P2 | XL |
-| iOS recovery | Solo backup | `libimobiledevice`, foto/contatti/note da backup, acquisti | P2 | L |
-| Android recovery | Solo ADB base | MediaStore, deep scan, root opzionale | P2 | L |
-| Boot disk / installer | Assente | Piano sicuro, creazione installer | P2 | L |
-| Shredder / free space | Assente | Cancellazione sicura e spazio libero | P2 | M |
-| Duplicates / Cleanup | Base | Integrazione con recovery e regole automatiche | P1 | M |
+| Quick Scan | Trash + Time Machine/snapshots | Compare snapshots across the full data volume, not only user folders | P1 | M |
+| Deep Scan | Image and raw APFS/HFS+ carving by signatures | Native free-space map, fragmented files, more formats and sessions | P1 | XL |
+| APFS recovery | Exploratory raw carving | Superblock, object map, B-tree, free queue, original metadata, FileVault | P1 | XL |
+| HFS+/NTFS/exFAT | Missing | Read-only parsers | P2 | XL |
+| Lost partitions | Missing | Partition reconstruction | P2 | XL |
+| RAID / NAS / SSH | Missing | Mounting and remote scans | P2 | XL |
+| Sessions | Missing | Save/load scans and export | P2 | M |
+| Preview / HEX | Basic | Full preview, HEX, filters, sorting | P2 | M |
+| Byte-to-byte backup | Missing | Block copy, SHA-256, bad-block handling | P2 | L |
+| Extended S.M.A.R.T. | Basic | Long tests, temperature, reallocated sectors, monitoring | P2 | M |
+| Data protection | Missing | Continuous monitoring and snapshots | P2 | XL |
+| iOS recovery | Backups only | `libimobiledevice`, recover photos/contacts/notes from backups, purchases | P2 | L |
+| Android recovery | Basic ADB | MediaStore, deep scan, optional root | P2 | L |
+| Boot disk / installer | Missing | Safe workflow and installer creation | P2 | L |
+| Shredder / free space | Missing | Secure deletion and free-space cleanup | P2 | M |
+| Duplicates / Cleanup | Basic | Recovery integration and automatic rules | P1 | M |
 
-> Nota: la scansione raw apre `/dev/rdiskN` tramite un comando monouso autorizzato da macOS e non scrive sulla sorgente. La mappatura esclude i blocchi riconducibili ai file correnti, ma non sostituisce la mappa libera nativa APFS; i candidati possono includere residui e metadati. Su SSD con TRIM molti file sono già irrecuperabili. Il recupero completo richiede ancora parser APFS e verifica su immagini di prova.
-
----
-
-## 4. Gap trasversali (spesso più importanti delle singole funzioni)
-
-### 4.1 Prestazioni e architettura
-
-- [ ] Scansioni **incrementali** e cache dei risultati (SQLite) per non rileggere tutto ogni volta.
-- [ ] Progresso **granulare per file/categoria**, non solo per regola.
-- [ ] Cancellazione **cooperativa** anche durante `du`/`find` (oggi il timeout può ritardare l'annullamento).
-- [ ] Scansione app in parallelo controllato (4–6 worker) e uso di LaunchServices/Spotlight per le dimensioni.
-- [ ] Scansione cache con limiti di I/O e priorità bassa per non saturare il Mac.
-- [ ] Separare `Backend` in coordinator per modulo (Junk, Privacy, Apps, Phone, Recovery).
-- [ ] Migrare a Swift 6 / concorrenza strutturata quando il toolchain lo consente.
-- [ ] Evitare base64 delle icone app in ogni snapshot: usare custom URL scheme o cache su disco.
-
-### 4.2 Sicurezza e robustezza
-
-- [ ] Test di path traversal, symlink, race condition, TOCTOU.
-- [ ] Allowlist versionata e firmata, non hardcoded.
-- [ ] Helper privilegiato XPC con audit e principio del minimo privilegio (solo per APFS/raw).
-- [ ] Firma Developer ID, hardened runtime, notarizzazione.
-- [ ] Aggiornamenti firmati (Sparkle 2) e rollback.
-- [ ] Crash reporting **opt-in**, senza dati personali.
-- [ ] Ripristino dalla quarantena e undo delle pulizie (oltre al Cestino).
-- [ ] Esclusioni utente e "non toccare mai" persistenti.
-- [ ] Log con rotazione e dimensione massima.
-
-### 4.3 UX e prodotto
-
-- [ ] Onboarding permessi (Full Disk Access, Desktop/Documenti/Download, USB).
-- [x] Centro errori/permessi con spiegazioni, azione per Accesso completo al disco e link al log.
-- [ ] Tooltip, scorciatoie da tastiera, menu contestuali.
-- [ ] Stato "scansione in corso" persistente tra le pagine.
-- [ ] Cronologia scansioni e report esportabile.
-- [ ] Impostazioni: soglie, esclusioni, pianificazione, lingua, tema.
-- [ ] Dark mode completa.
-- [ ] Localizzazione IT/EN (e struttura per altre lingue).
-- [ ] Accessibilità: VoiceOver, focus visibile, contrasto AA, reduced motion.
-- [ ] Suoni discreti e opzionali per scan/pulizia (oggi assenti).
-
-### 4.4 Qualità e release
-
-- [ ] Test unitari XCTest per SafetyPolicy/Cleaner/scanner.
-- [ ] Test di integrazione su fixture (APFS image, HFS+ image, NTFS image).
-- [ ] Test UI automatici (XCUITest o Playwright sul web layer).
-- [ ] CI macOS (GitHub Actions) con build, self-test, lint.
-- [ ] Code coverage ≥ 80% su core safety/cleaner.
-- [ ] Performance budget: avvio < 2 s, Smart Scan < 60 s su home tipica, UI 60 fps.
-- [ ] Matrice macOS 14/15/26, Intel/Apple Silicon (oggi testato su Apple Silicon/macOS 26).
-- [ ] Localizzazione e screenshot automatici per lo store/README.
+> Raw scanning opens `/dev/rdiskN` through a one-time command authorized by macOS and does not write to the source. It excludes blocks associated with current files but does not replace APFS's native free-space map; candidates may include remnants and metadata. TRIM may make many SSD files unrecoverable. Full recovery still requires an APFS parser and verification against test images.
 
 ---
 
-## 5. Roadmap consigliata
+## 4. Cross-cutting gaps
 
-### Fase 0 — Stabilizzazione (2–4 giorni)
+### 4.1 Performance and architecture
 
-Obiettivo: rendere la base affidabile prima di aggiungere funzioni.
+- [ ] Incremental scans and an SQLite result cache to avoid rereading everything.
+- [ ] Granular progress by file/category, not only by rule.
+- [ ] Cooperative cancellation during `du`/`find` (timeouts can currently delay cancellation).
+- [ ] Controlled parallel app scanning (4–6 workers) and LaunchServices/Spotlight for sizes.
+- [ ] I/O limits and low priority for cache scans to avoid saturating the Mac.
+- [ ] Split `Backend` into per-module coordinators (Junk, Privacy, Apps, Phone, Recovery).
+- [ ] Migrate to Swift 6 / structured concurrency when the toolchain allows it.
+- [ ] Avoid base64-encoding app icons in every snapshot; use a custom URL scheme or disk cache.
 
-1. CI + self-test automatico su ogni push.
-2. Test unitari SafetyPolicy e CleanerService.
-3. ~~Centro errori/permessi in UI.~~ ✅ v1.2
-4. Onboarding Full Disk Access + spiegazione sicurezza.
-5. Esclusioni utente (cartelle da non toccare).
-6. Ripristino quarantena.
-7. Notarizzazione e hardened runtime.
-8. Fix `page-head`/responsive e accessibilità base.
+### 4.2 Safety and robustness
 
-**Stato v1.2:** CI + self-test + JSON ✅, onboarding ✅, esclusioni ✅, ripristino quarantena ✅, centro errori ✅. Restano notarizzazione e XCTest completo.
+- [ ] Tests for path traversal, symlinks, race conditions, and TOCTOU.
+- [ ] Versioned and signed allowlist instead of hard-coded rules.
+- [ ] Audited privileged XPC helper with least privilege (raw APFS only).
+- [ ] Developer ID signature, hardened runtime, notarization.
+- [ ] Signed updates (Sparkle 2) and rollback.
+- [ ] Opt-in crash reports without personal data.
+- [ ] Quarantine restore and cleanup undo beyond Trash.
+- [ ] Persistent user exclusions and “never touch” folders.
+- [ ] Log rotation and maximum size.
 
-**Done:** build notarizzata, self-test verde, nessun crash su permessi negati, esclusioni rispettate.
+### 4.3 UX and product
 
-### Fase 1 — Parità percepita CleanMyMac (3–5 settimane)
+- [ ] Permission onboarding for Full Disk Access, Desktop/Documents/Downloads, and USB.
+- [x] Error/permission center with explanations, Full Disk Access action, and log link.
+- [ ] Tooltips, keyboard shortcuts, context menus.
+- [ ] Keep “scan in progress” state visible across pages.
+- [ ] Scan history and exportable reports.
+- [ ] Settings for thresholds, exclusions, scheduling, language, and theme.
+- [ ] Complete dark mode.
+- [ ] Localization for IT/EN and a structure for more languages.
+- [ ] Accessibility: VoiceOver, visible focus, AA contrast, reduced motion.
+- [ ] Optional subtle scan/cleanup sounds (none today).
+
+### 4.4 Quality and release
+
+- [ ] XCTest unit tests for SafetyPolicy/Cleaner/scanners.
+- [ ] Integration tests with APFS, HFS+, and NTFS image fixtures.
+- [ ] Automated UI tests (XCUITest or Playwright for the web layer).
+- [ ] macOS CI (GitHub Actions) for build, self-test, and lint.
+- [ ] At least 80% coverage for core safety/cleanup code.
+- [ ] Performance budget: startup under 2 s, Smart Scan under 60 s on a typical Home folder, UI at 60 fps.
+- [ ] macOS 14/15/26 and Intel/Apple Silicon matrix (currently tested on Apple Silicon/macOS 26).
+- [ ] Automated localization and screenshots for the store/README.
+
+---
+
+## 5. Recommended roadmap
+
+### Phase 0 — Stabilization (2–4 days)
+
+Goal: make the foundation reliable before adding features.
+
+1. CI + automatic self-test on every push.
+2. Unit tests for SafetyPolicy and CleanerService.
+3. ~~Error/permission center in UI.~~ ✅ v1.2
+4. Full Disk Access onboarding and safety explanation.
+5. User exclusions (folders that must not be touched).
+6. Quarantine restore.
+7. Notarization and hardened runtime.
+8. `page-head`/responsive fixes and basic accessibility.
+
+**v1.2 status:** CI + self-test + JSON ✅, onboarding ✅, exclusions ✅, quarantine restore ✅, Error Center ✅. Notarization and complete XCTest coverage remain.
+
+**Done when:** notarized build, passing self-test, no crash on denied permissions, exclusions respected.
+
+### Phase 1 — Perceived CleanMyMac parity (3–5 weeks)
 
 1. ~~**Space Lens**~~ ✅ v1.2
-2. ~~**Performance**~~ ✅ v1.2 (restano i background items di macOS).
-3. **Protection**: scansione pianificata, notifiche, monitoraggio download.
-4. **Malware**: definizioni firmate, `launchctl` unload, quarantena con ripristino.
-5. **Mail attachments** e **Trash Bins** completi.
-6. **Duplicati**: foto/iCloud, filtri e regole automatiche (anteprima foto/video ✅ v1.2).
-7. **Privacy**: cookie per sito, profili, estensioni, clipboard.
-8. **Shredder** con avvisi SSD/TRIM.
-9. ~~**Menu bar**~~ ✅ pannello locale implementato; **scheduler** ancora da fare.
-10. **Dark mode**, **EN**, accessibilità completa.
+2. ~~**Performance**~~ ✅ v1.2 (macOS background items remain).
+3. **Protection:** scheduled scan, notifications, download monitoring.
+4. **Malware:** signed definitions, `launchctl` unload, restorable quarantine.
+5. Complete **Mail attachments** and **Trash Bins**.
+6. **Duplicates:** photos/iCloud, filters, automatic rules (photo/video previews ✅ v1.2).
+7. **Privacy:** per-site cookies, profiles, extensions, clipboard.
+8. **Shredder** with SSD/TRIM warnings.
+9. ~~**Menu bar**~~ ✅ local panel implemented; scheduler remains.
+10. **Dark mode**, **English**, and complete accessibility.
 
-**Done:** un utente può sostituire CleanMyMac per pulizia, spazio, privacy, app e protezione di base senza sentire la mancanza di funzioni primarie.
+**Done when:** users can use it for cleanup, storage, privacy, apps, and basic protection without missing core functions.
 
-### Fase 2 — Parità Disk Drill (6–10 settimane)
+### Phase 2 — Disk Drill parity (6–10 weeks)
 
-1. Helper privilegiato XPC per `/dev/rdiskN` con audit.
-2. Parser APFS read-only: superblock, object map, B-tree, free queue, snapshot.
-3. Recupero metadati orfani con nomi/date/extents; gestione FileVault.
-4. HFS+, exFAT, NTFS read-only; lost partitions.
-5. Sessioni, filtri, preview/HEX, export.
-6. Byte-to-byte backup con SHA-256 e bad block.
-7. S.M.A.R.T. esteso e monitoraggio.
+1. Privileged XPC helper for `/dev/rdiskN` with auditing.
+2. Read-only APFS parser: superblock, object map, B-tree, free queue, snapshots.
+3. Recover orphaned metadata with names/dates/extents; handle FileVault.
+4. Read-only HFS+, exFAT, NTFS; lost partitions.
+5. Sessions, filters, preview/HEX, export.
+6. Byte-to-byte backup with SHA-256 and bad-block handling.
+7. Extended S.M.A.R.T. and monitoring.
 8. iOS `libimobiledevice`; Android deep scan.
-9. RAID/NAS/SSH (montati) e boot disk/installer.
+9. Mounted RAID/NAS/SSH and boot disk/installer.
 
-**Done:** recupero reale di file cancellati su APFS/HFS+ in scenari controllati, con risultati confrontabili a Disk Drill sulle stesse immagini.
+**Done when:** controlled APFS/HFS+ tests recover deleted files with results comparable to Disk Drill on the same images.
 
-### Fase 3 — Rifinitura e distribuzione (2–3 settimane)
+### Phase 3 — Polish and distribution (2–3 weeks)
 
-- Notarizzazione, DMG, Sparkle, changelog.
-- Localizzazioni, sito/landing, privacy policy, licenza.
-- Telemetria opt-in e crash report.
-- Beta channel e feedback.
-- Documentazione utente e video.
+- Notarization, DMG, Sparkle, changelog.
+- Localizations, website/landing page, privacy policy, license.
+- Opt-in telemetry and crash reports.
+- Beta channel and feedback.
+- User documentation and video.
 
 ---
 
-## 6. Backlog prioritizzato (top 20)
+## 6. Prioritized backlog (top 20)
 
-| # | Task | Priorità | Stima | Dipende da |
+| # | Task | Priority | Estimate | Dependency |
 | --- | --- | --- | --- | --- |
-| 1 | CI + self-test + JSON (XCTest ancora da fare) | P0 | M | — ✅ v1.1 |
-| 2 | Onboarding permessi + centro errori | P0 | S | — ✅ v1.1 |
-| 3 | Esclusioni utente persistenti | P0 | M | ✅ v1.1 |
-| 4 | Ripristino quarantena | P0 | S | — ✅ v1.1 |
-| 5 | Notarizzazione + hardened runtime | P0 | S | Developer ID |
+| 1 | CI + self-test + JSON (XCTest remains) | P0 | M | — ✅ v1.1 |
+| 2 | Permission onboarding + Error Center | P0 | S | — ✅ v1.1 |
+| 3 | Persistent user exclusions | P0 | M | ✅ v1.1 |
+| 4 | Quarantine restore | P0 | S | — ✅ v1.1 |
+| 5 | Notarization + hardened runtime | P0 | S | Developer ID |
 | 6 | Space Lens | P1 | L | — ✅ v1.2 |
-| 7 | Login item / launch agents | P1 | L | — ✅ v1.2 |
-| 8 | Monitoraggio protezione + scheduler | P1 | L | background agent |
-| 9 | Definizioni malware firmate | P1 | L | update service |
-| 10 | Mail attachments completo | P1 | M | FDA |
-| 11 | Foto/iCloud e regole automatiche per duplicati (anteprima foto/video ✅) | P1 | L | — |
-| 12 | Privacy granulare per profilo/cookie | P1 | M | — |
-| 13 | Shredder con avvisi | P1 | M | — |
+| 7 | Login items / launch agents | P1 | L | — ✅ v1.2 |
+| 8 | Protection monitoring + scheduler | P1 | L | background agent |
+| 9 | Signed malware definitions | P1 | L | update service |
+| 10 | Complete Mail attachments | P1 | M | FDA |
+| 11 | Photos/iCloud and duplicate rules (photo/video previews ✅) | P1 | L | — |
+| 12 | Per-profile/cookie privacy controls | P1 | M | — |
+| 13 | Shredder with warnings | P1 | M | — |
 | 14 | Menu bar | P1 | M | — |
-| 15 | Dark mode + EN + accessibilità | P1 | M | — |
-| 16 | Scansioni incrementali + SQLite | P1 | L | architettura |
-| 17 | Helper XPC + APFS parser | P1 | XL | security review |
+| 15 | Dark mode + English + accessibility | P1 | M | — |
+| 16 | Incremental scans + SQLite | P1 | L | architecture |
+| 17 | XPC helper + APFS parser | P1 | XL | security review |
 | 18 | HFS+/NTFS/exFAT | P2 | XL | helper |
 | 19 | Byte-to-byte backup | P2 | L | helper |
-| 20 | iOS libimobiledevice + Android deep | P2 | L | — |
+| 20 | iOS libimobiledevice + Android deep scan | P2 | L | — |
 
 ---
 
-## 7. Piano grafico — da v1.1 a stile "originale"
+## 7. Visual roadmap — from v1.1 to an original style
 
-### Già fatto in v1.1
+### Already implemented in v1.1
 
-- Icone 3D **originali** per 11 moduli, modellate e renderizzate con Blender 5.2, con script riproducibile.
-- Onboarding illustrato con step su permessi, sola lettura e conferme.
-- Sidebar più profonda, glow viola, texture puntinata, logo glossy.
-- Pulsante Smart Scan con riflesso animato e pulse durante la scansione.
-- Card in vetro con gradienti, ombre multi-livello e bordo luminoso.
-- Icone "3D": tile con highlight, inner shadow e drop shadow.
-- Hero con anello glow, orbite animate, testo "respirare" in gradiente.
-- Module card con alone colorato per modulo e hover con elevazione.
-- Header di pagina con icona modulo, ghost icon decorativa e tipografia più grande.
-- Background con mesh gradient e pattern a puntini.
-- Progress bar con gradiente animato.
-- Toast/modale con vetro e ombre profonde.
+- Original 3D icons for 11 modules, modeled/rendered with Blender 5.2 using a reproducible script.
+- Illustrated onboarding for permissions, read-only mode, and confirmations.
+- Deeper sidebar, violet glow, dotted texture, glossy logo.
+- Smart Scan button with animated reflection and scan pulse.
+- Glass cards with gradients, layered shadows, and luminous borders.
+- 3D-style icon tiles with highlight, inner shadow, and drop shadow.
+- Hero with glowing ring, animated orbits, and gradient “breathe” text.
+- Module cards with color accents and elevated hover state.
+- Module headers with decorative ghost icon and larger typography.
+- Mesh-gradient background and dotted pattern.
+- Animated gradient progress bar.
+- Toasts/modals with glass and deep shadows.
 
-### Prossimi step grafici
+### Next visual steps
 
-1. **Rifinire le illustrazioni 3D** già create (cestino, disco, copie, griglia, lucchetto, scudo, cuore, telefono, freccia, ingranaggio) e aggiungere Space Lens/empty state illustrati. Sono asset originali Blender, non copiati.
-2. **Dark mode** completa: sidebar nera, canvas #101018, card #1C1B24, accenti più luminosi.
-3. **Hero scan interattivo**: bottone circolare centrale "Scansiona", anello che si riempie, particelle/orbite, conteggio numerico animato.
-4. **Space Lens**: treemap animato con zoom, colori per categoria, tooltip.
-5. **Micro-interazioni**: hover con tilt leggero, press, ripple, transizioni tra pagine, skeleton loading.
-6. **Empty state illustrati**: non solo icone, ma piccole scene 3D.
-7. **Suoni opzionali** discreti per scan/completamento.
-8. **Typography**: scala più precisa, titoli 40–44 px nelle pagine hero, numeri tabellari.
-9. **Accessibilità**: focus ring, contrasto, reduced motion, VoiceOver.
-10. **Coerenza**: stessa famiglia di icone, stessi raggi, stessa ombra, nessun modulo "piatto".
+1. Refine existing original 3D illustrations (Trash, drive, duplicates, grid, lock, shield, heart, phone, arrow, gear) and add Space Lens/empty-state illustrations. Keep Blender assets original.
+2. Complete **Dark mode:** black sidebar, `#101018` canvas, `#1C1B24` cards, brighter accents.
+3. Interactive **scan hero:** central “Scan” button, filling ring, particles/orbits, animated count.
+4. **Space Lens:** animated treemap with zoom, category colors, and tooltips.
+5. **Micro-interactions:** light hover tilt, press, ripple, page transitions, skeleton loading.
+6. **Illustrated empty states:** small 3D scenes rather than only icons.
+7. Optional subtle sounds for scan/completion.
+8. **Typography:** precise scale, 40–44 px hero headings, tabular numbers.
+9. **Accessibility:** focus ring, contrast, reduced motion, VoiceOver.
+10. **Consistency:** one icon family, radii, and shadow system; no flat module screens.
 
-### Riferimenti di stile (non copiare)
+### Style references (do not copy)
 
-- Sidebar scura + canvas chiaro.
-- Card bianche traslucide con ombre morbide.
-- Icone sature con profondità.
-- Anello di scansione come elemento centrale.
-- Palette viola/rosa/ciano con accenti arancio.
-- Titoli rounded, label piccole in maiuscolo.
-- Molto spazio negativo, pochi elementi per schermata.
+- Dark sidebar with a light canvas.
+- Translucent white cards with soft shadows.
+- Saturated icons with depth.
+- Scan ring as the central element.
+- Violet/pink/cyan palette with orange accents.
+- Rounded headings and small uppercase labels.
+- Generous negative space and few elements per screen.
 
 ---
 
-## 8. Architettura futura
+## 8. Future architecture
 
 ```
 AppKit shell
@@ -364,47 +363,51 @@ AppKit shell
                  ├─ Persistence (SQLite)
                  ├─ Scheduler / Background agent
                  ├─ Update service (Sparkle)
-                 └─ Privileged helper (XPC, solo recovery raw)
+                 └─ Privileged helper (XPC, raw recovery only)
 ```
 
-- **SQLite**: cache scan, cronologia, esclusioni, sessioni recovery.
-- **SMAppService/launchd**: helper e scheduler.
-- **DiskArbitration**: mount/unmount e volumi.
-- **EndpointSecurity/FSEvents**: monitoraggio protezione (con entitlement e attenzione).
-- **Sparkle 2**: aggiornamenti firmati.
-- **Swift 6**: concorrenza strutturata, `Task` cancellabili, attori per stato.
+- **SQLite:** scan cache, history, exclusions, recovery sessions.
+- **SMAppService/launchd:** helper and scheduler.
+- **DiskArbitration:** mount/unmount and volumes.
+- **EndpointSecurity/FSEvents:** protection monitoring (requires entitlements and care).
+- **Sparkle 2:** signed updates.
+- **Swift 6:** structured concurrency, cancellable `Task`s, actors for state.
 
 ---
 
-## 9. Test plan per "completo"
+## 9. Completion test plan
 
-### Sicurezza
-- [ ] Path traversal, symlink, hardlink, race condition.
-- [ ] Cancellazione su `/`, `/System`, `/Library`, home, Keychain, Mail, Messages, Foto.
-- [ ] Permessi negati e TCC in ogni combinazione.
-- [ ] Quarantena/ripristino.
-- [ ] Fuzz su path e nomi file.
+### Safety
 
-### Funzionale
-- [ ] Fixture APFS/HFS+/NTFS/exFAT per recovery.
-- [ ] Immagini disco con JPEG/PDF/ZIP/MP4 frammentati.
-- [ ] Backup iOS reali e crittografati.
-- [ ] Android con e senza debug USB, con e senza permessi.
-- [ ] App con residui, app di sistema, App Store.
-- [ ] Browser con profili multipli e browser aperto.
+- [ ] Path traversal, symlinks, hard links, race conditions.
+- [ ] Deletion attempts on `/`, `/System`, `/Library`, Home, Keychain, Mail, Messages, and Photos.
+- [ ] Denied permissions and every TCC combination.
+- [ ] Quarantine and restore.
+- [ ] Fuzz paths and file names.
+
+### Functional
+
+- [ ] APFS/HFS+/NTFS/exFAT recovery fixtures.
+- [ ] Disk images with fragmented JPEG/PDF/ZIP/MP4 files.
+- [ ] Real and encrypted iOS backups.
+- [ ] Android with/without USB debugging and permissions.
+- [ ] Apps with leftovers, system apps, and App Store apps.
+- [ ] Multiple browser profiles and an open browser.
 
 ### Performance
-- [ ] Home 1 TB / 2 milioni file: scan < 60 s.
-- [ ] Memoria < 300 MB.
-- [ ] UI 60 fps durante scan.
-- [ ] Avvio < 2 s.
+
+- [ ] Home folder with 1 TB / 2 million files: scan under 60 seconds.
+- [ ] Memory under 300 MB.
+- [ ] UI at 60 fps during scans.
+- [ ] Startup under 2 seconds.
 
 ### UI/UX
-- [ ] VoiceOver su tutte le schermate.
-- [ ] Contrasto AA.
+
+- [ ] VoiceOver on every screen.
+- [ ] AA contrast.
 - [ ] Dark mode.
-- [ ] IT/EN.
-- [ ] Finestra 1000×680 e 4K.
+- [ ] Italian/English.
+- [ ] 1000×680 and 4K windows.
 - [ ] Reduced motion.
 
 ---
@@ -412,36 +415,36 @@ AppKit shell
 ## 10. Release checklist
 
 - [ ] Developer ID + hardened runtime.
-- [ ] Notarizzazione e staple.
-- [ ] DMG firmato.
-- [ ] Sparkle appcast + chiave EdDSA.
-- [ ] Privacy policy e licenza.
-- [ ] README, DESIGN, NEXT_STEPS aggiornati.
-- [ ] Screenshot e video.
-- [ ] Self-test + CI verde.
-- [ ] Test su macOS 14, 15, 26.
-- [ ] Backup/rollback.
-- [ ] Canale beta.
+- [ ] Notarization and stapling.
+- [ ] Signed DMG.
+- [ ] Sparkle appcast + EdDSA key.
+- [ ] Privacy policy and license.
+- [ ] Update README, DESIGN, and NEXT_STEPS.
+- [ ] Screenshots and video.
+- [ ] Self-test + green CI.
+- [ ] Test on macOS 14, 15, and 26.
+- [ ] Backup/rollback plan.
+- [ ] Beta channel.
 
 ---
 
-## 11. Definizione di "completo"
+## 11. Definition of “complete”
 
-CleanMyDevice può dirsi completo quando:
+CleanMyDevice is complete when it:
 
-1. Copre tutte le funzioni P0/P1 della matrice CleanMyMac.
-2. Recupera file cancellati su APFS/HFS+ in scenari controllati con risultati comparabili a Disk Drill.
-3. È notarizzato, aggiornabile e localizzato.
-4. Non esegue mai azioni distruttive senza conferma e consente il ripristino.
-5. Ha test automatici su sicurezza, cleaner, scanner e recovery.
-6. Rispetta accessibilità e dark mode.
-7. Ha un onboarding che spiega permessi e rischi.
-8. Non invia dati senza consenso esplicito.
+1. Covers all P0/P1 features in the CleanMyMac matrix.
+2. Recovers deleted files on APFS/HFS+ in controlled scenarios with results comparable to Disk Drill.
+3. Is notarized, updateable, and localized.
+4. Never performs a destructive action without confirmation and supports restore.
+5. Has automated safety, cleanup, scanner, and recovery tests.
+6. Supports accessibility and dark mode.
+7. Explains permissions and risks through onboarding.
+8. Sends no data without explicit consent.
 
-Fino ad allora, la definizione corretta è: **MVP avanzato, utile per pulizia e recupero di base, non ancora sostituto completo**.
+Until then, the accurate description is: **advanced MVP for cleanup and basic recovery, not yet a full replacement**.
 
 ---
 
-## 12. Nota legale e clean-room
+## 12. Legal and clean-room note
 
-CleanMyDevice è un progetto indipendente. Le funzionalità sono ispirate a prodotti pubblicamente documentati; non vengono copiati codice, asset, icone, suoni, testi o marchi di MacPaw/CleverFiles. Le illustrazioni e le icone devono restare originali. L'utente è responsabile di possedere le licenze dei software di riferimento e di usare l'app su dispositivi propri o autorizzati.
+CleanMyDevice is an independent project. Its features are inspired by publicly documented products; it does not copy code, assets, icons, sounds, text, or marks from MacPaw/CleverFiles. Illustrations and icons must remain original. The user is responsible for holding licenses to any reference software and using the app on devices they own or are authorized to manage.

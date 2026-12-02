@@ -1,125 +1,128 @@
-# CleanMyDevice — Documento di progettazione
+# CleanMyDevice — Design Document
 
-> Versione 1.0 — 6 novembre 2026
-> Autore: sviluppo assistito (clean-room)
-> Piano operativo e gap analysis: [`NEXT_STEPS.md`](NEXT_STEPS.md)
-
----
-
-## 1. Visione
-
-CleanMyDevice è un'app macOS unica per **manutenzione, pulizia, protezione e recupero dati** su Mac, iPhone/iPad e Android. Unisce in un solo prodotto le funzioni che oggi richiedono CleanMyMac 5 (pulizia e protezione del Mac) e Disk Drill 6 (recupero dati e diagnostica dischi), aggiungendo la gestione dei dispositivi mobili collegati.
-
-Obiettivo esperienziale: **un solo Smart Scan**, un solo linguaggio visivo, un solo posto dove vedere spazio recuperabile, rischi, salute del disco e dispositivi collegati.
-
-### Principi
-
-1. **Sicurezza prima di tutto** — nessuna cancellazione definitiva senza conferma esplicita; preferenza assoluta per il Cestino; allowlist di percorsi; niente `sudo`; niente scritture su volumi di sistema.
-2. **Trasparenza** — ogni elemento mostra percorso, dimensione, categoria e livello di rischio. L'utente seleziona cosa pulire.
-3. **Reversibilità** — pulizia verso Cestino, quarantena per i malware, log locale delle operazioni.
-4. **Nativo** — shell AppKit con WKWebView e backend Swift: accesso diretto ai file, finestra macOS autentica e controllo visivo preciso senza runtime esterni.
-5. **Clean-room** — funzionalità ispirate a prodotti pubblicamente documentati; nessun codice, asset, icona, stringa o marchio copiato da CleanMyMac o Disk Drill.
-6. **Privacy** — nessun dato lascia il Mac; nessuna telemetria; log solo locale.
-
-### Non-obiettivi della v1
-
-- Non è un antivirus con definizioni cloud: è un rilevatore euristico di adware/PUP e persistence.
-- Non è un tool di partizionamento o formattazione: non scrive mai sulla struttura del disco.
-- Non bypassa FileVault, SIP, TCC o le protezioni di iOS.
-- Non promette il recupero di ogni file: il recupero APFS completo richiede accesso raw e fasi successive.
-- Non gestisce Windows/Linux come host (roadmap).
+> Version 1.0 — November 6, 2026
+> Author: AI-assisted development (clean-room)
+> Operational plan and gap analysis: [`NEXT_STEPS.md`](NEXT_STEPS.md)
 
 ---
 
-## 2. Analisi dei riferimenti
+## 1. Vision
 
-### 2.1 CleanMyMac 5.7.3 (MacPaw) — inventario funzionale
+CleanMyDevice is a single macOS app for **maintenance, cleanup, protection, and data recovery** across Mac, iPhone/iPad, and Android. It brings together categories commonly covered by CleanMyMac 5 (Mac cleanup and protection) and Disk Drill 6 (data recovery and disk diagnostics), with tools for connected mobile devices.
 
-Ricavato da bundle installato, Info.plist, localizzazioni pubbliche e documentazione del produttore. Nessun codice o asset è stato copiato.
+The experience centers on **one Smart Scan**, one visual language, and one place to review recoverable storage, risks, disk health, and connected devices.
 
-| Area | Funzioni osservate | Priorità CleanMyDevice |
+### Principles
+
+1. **Safety first** — no permanent deletion without explicit confirmation; prefer Trash; allowlist paths; no `sudo`; no writes to system volumes.
+2. **Transparency** — each item shows its path, size, category, and risk. The user chooses what to clean.
+3. **Reversibility** — move items to Trash, quarantine malware, and keep a local operation log.
+4. **Native** — AppKit shell with WKWebView and a Swift backend for direct file access, a genuine macOS window, and precise visual control without external runtimes.
+5. **Clean-room** — functionality is inspired by publicly documented products; no code, assets, icons, strings, or marks are copied from CleanMyMac or Disk Drill.
+6. **Privacy** — no data leaves the Mac; no telemetry; logs remain local.
+
+### Non-goals for v1
+
+- It is not an antivirus with cloud definitions. It is a heuristic detector for adware/PUPs and persistence mechanisms.
+- It is not a general partitioning or formatting tool; it does not write to the system disk structure.
+- It does not bypass FileVault, SIP, TCC, or iOS protections.
+- It does not promise to recover every file. Full APFS recovery requires raw access and additional implementation stages.
+- Windows and Linux are not supported as host systems (roadmap).
+
+---
+
+## 2. Reference analysis
+
+### 2.1 CleanMyMac 5.7.3 (MacPaw) — feature inventory
+
+Based on an installed bundle, Info.plist, public localizations, and vendor documentation. No code or assets were copied.
+
+| Area | Observed features | CleanMyDevice priority |
 | --- | --- | --- |
-| Smart Care | scansione unica, punteggio, pulizia guidata | P0 |
-| System Junk | cache utente, log, cestino, residui, backup iOS, dati sviluppatore | P0 |
-| Large & Old Files | file grandi, vecchi, filtri, anteprima | P0 |
-| Duplicates | duplicati per contenuto, selezione automatica | P0 |
-| Applications | inventario app, dimensioni, disinstallazione con residui | P0 |
-| Privacy | cache e cronologie browser, recenti, clipboard | P0 |
-| Malware Removal | scansione adware/PUP, quarantena | P0 |
-| Protection | monitoraggio persistente, notifiche | P1 |
-| Performance | manutenzione, login item, agenti di avvio | P1 |
-| Space Lens | mappa visiva dello spazio | P2 |
-| Shredder | cancellazione sicura | P2 (solo con avvisi) |
-| Menu bar / scheduler | pulizia pianificata | P2 |
+| Smart Care | One scan, score, guided cleanup | P0 |
+| System Junk | User caches, logs, Trash, leftovers, iOS backups, developer data | P0 |
+| Large & Old Files | Large and old files, filters, previews | P0 |
+| Duplicates | Content-based duplicates, automatic selection | P0 |
+| Applications | App inventory, sizes, uninstall with leftovers | P0 |
+| Privacy | Browser caches/history, recent items, clipboard | P0 |
+| Malware Removal | Adware/PUP scan, quarantine | P0 |
+| Protection | Persistent monitoring, notifications | P1 |
+| Performance | Maintenance, login items, startup agents | P1 |
+| Space Lens | Visual storage map | P2 |
+| Shredder | Secure deletion | P2 (with warnings) |
+| Menu bar / scheduler | Scheduled cleanup | P2 |
 
-### 2.2 Disk Drill 6.3 (CleverFiles) — inventario funzionale
+### 2.2 Disk Drill 6.3 (CleverFiles) — feature inventory
 
-Ricavato da bundle, nib e documentazione pubblica.
+Based on the bundle, nib files, and public documentation.
 
-| Area | Funzioni osservate | Priorità CleanMyDevice |
+| Area | Observed features | CleanMyDevice priority |
 | --- | --- | --- |
-| Recovery | scansione rapida/profonda, anteprima, filtri, sessioni | P0 (carving su immagini/cartelle) |
-| Disks | dischi fisici, volumi, RAID, NAS/SSH, Time Machine | P1 |
-| Health | S.M.A.R.T., bad block, diagnostica | P0 (S.M.A.R.T. via diskutil) |
-| Backup | byte-to-byte, SHA-256 | P1 |
-| Duplicates / Cleanup | duplicati e spazio | P0 (condiviso con modulo Duplicati) |
-| iOS | foto, messaggi, contatti, calendari, note, cronologia | P1 (backup locali) |
-| Android | disco, file, media | P0 (ADB) |
-| Data protection | recupero continuo, snapshot | P2 |
-| Boot disk / installer | piano sicuro | P2 |
+| Recovery | Quick/deep scan, previews, filters, sessions | P0 (carving from images/folders) |
+| Disks | Physical disks, volumes, RAID, NAS/SSH, Time Machine | P1 |
+| Health | S.M.A.R.T., bad blocks, diagnostics | P0 (S.M.A.R.T. via `diskutil`) |
+| Backup | Byte-to-byte, SHA-256 | P1 |
+| Duplicates / Cleanup | Duplicates and storage | P0 (shared with Duplicates module) |
+| iOS | Photos, messages, contacts, calendars, notes, history | P1 (local backups) |
+| Android | Disk, files, media | P0 (ADB) |
+| Data protection | Continuous recovery, snapshots | P2 |
+| Boot disk / installer | Safe workflow | P2 |
 
-### 2.3 Telefono
+### 2.3 Phones
 
-- **Android**: ADB è già installato sulla macchina di sviluppo. Possiamo leggere storage, cartelle principali, file grandi, fare backup di foto/video e trimming delle cache con comandi shell documentati.
-- **iOS**: la scansione diretta richiede `libimobiledevice` e il consenso "Fidati di questo computer". In assenza, l'app rileva il dispositivo via USB, mostra i backup locali e guida l'utente. Nessun bypass di passcode/criptografia.
-- **Regola**: sui telefoni si copia prima, si cancella solo su selezione esplicita; mai cancellare dati di sistema.
+- **Android:** ADB is installed on the development machine. We can read storage, main folders, and large files, back up photos/videos, and trim caches with documented shell commands.
+- **iOS:** Direct scanning requires `libimobiledevice` and the user to select “Trust This Computer.” Otherwise, the app detects the USB device, shows local backups, and guides the user. It does not bypass passcodes or encryption.
+- **Rule:** copy phone data first; delete only after explicit selection. Never delete system data.
 
 ---
 
-## 3. Requisiti
+## 3. Requirements
 
-### 3.1 Funzionali (MVP v1)
+### 3.1 Functional (v1 MVP)
 
 **Mac**
-- RF-M1 Scansione Smart con progresso, annullamento e riepilogo.
-- RF-M2 System Junk con categorie, dimensioni, rischio e selezione.
-- RF-M3 File grandi/vecchi con soglie configurabili e azioni Finder/Cestino.
-- RF-M4 Duplicati con hash SHA-256, gruppi, selezione conservativa.
-- RF-M5 Inventario applicazioni, dimensione, versione, disinstallazione nel Cestino.
-- RF-M6 Privacy: cache browser e recenti, con distinzione "sicuro" / "da rivedere".
-- RF-M7 Malware: scansione LaunchAgents/Daemons e plugin sospetti, quarantena.
-- RF-M8 Salute disco: capacità, spazio purgeable, S.M.A.R.T., FileVault.
-- RF-M9 Pulizia con conferma, Cestino, log e riepilogo spazio liberato.
-- RF-M10 Self-test CLI e modalità JSON per verifica automatica.
-- RF-M11 Onboarding guidato su permessi, sicurezza e primo scan.
-- RF-M12 Esclusioni persistenti applicate da scanner e cleaner.
-- RF-M13 Quarantena con manifest e ripristino nella posizione originale o in Download.
 
-**Dispositivi**
-- RF-D1 Rilevamento Android via ADB; storage, modello, versione, cartelle principali.
-- RF-D2 Backup foto/video Android in una cartella locale scelta.
-- RF-D3 Trim cache Android con conferma e report.
-- RF-D4 Rilevamento iOS via USB; backup locali con dimensioni e date.
-- RF-D5 Eliminazione backup iOS obsoleti (Cestino) con conferma.
+- RF-M1 Smart Scan with progress, cancellation, and summary.
+- RF-M2 System Junk categories with sizes, risk, and selection.
+- RF-M3 Large/old files with configurable thresholds and Finder/Trash actions.
+- RF-M4 Duplicates grouped by SHA-256 with conservative selection.
+- RF-M5 App inventory, size, version, and uninstall to Trash.
+- RF-M6 Privacy: browser caches and recent items, distinguishing “safe” from “review.”
+- RF-M7 Malware: scan LaunchAgents/Daemons and suspicious plugins; support quarantine.
+- RF-M8 Disk health: capacity, purgeable space, S.M.A.R.T., and FileVault.
+- RF-M9 Cleanup with confirmation, Trash, log, and recovered-space summary.
+- RF-M10 CLI self-test and JSON mode for automated verification.
+- RF-M11 Guided onboarding for permissions, safety, and the first scan.
+- RF-M12 Persistent exclusions enforced by scanners and cleanup.
+- RF-M13 Quarantine manifest and restore to the original location or Downloads.
 
-**Recupero**
-- RF-R1 Scansione di cartelle e immagini disco (`.dmg`, `.img`, `.iso`, `.raw`) con carving di JPEG, PNG, GIF, PDF, ZIP, MP4, SQLite.
-- RF-R2 Anteprima metadati, offset, dimensione stimata, confidenza.
-- RF-R3 Recupero dei candidati in una destinazione separata, senza scrivere sulla sorgente.
-- RF-R4 Avviso esplicito sui limiti APFS/TRIM e necessità di accesso raw per il recupero completo.
+**Devices**
 
-### 3.2 Non funzionali
+- RF-D1 Detect Android through ADB; show storage, model, OS version, and main folders.
+- RF-D2 Back up Android photos/videos to a selected local folder.
+- RF-D3 Trim Android caches with confirmation and a report.
+- RF-D4 Detect iOS over USB; show local backups, sizes, and dates.
+- RF-D5 Move outdated iOS backups to Trash with confirmation.
 
-- Avvio a freddo < 2 s; UI a 60 fps durante scansioni (lavoro su background).
-- Scansione cache: usare `du` per directory grandi, con limiti e cancellazione.
-- Nessun crash su percorsi protetti/TCC: errori raccolti e mostrati.
-- Build riproducibile con `./build.sh`; nessuna dipendenza esterna obbligatoria.
-- Funziona offline. Log in `~/Library/Logs/CleanMyDevice.log`.
-- Accessibilità: etichette VoiceOver, contrasto, target ≥ 28 pt, navigazione da tastiera.
+**Recovery**
+
+- RF-R1 Scan folders and disk images (`.dmg`, `.img`, `.iso`, `.raw`) and carve JPEG, PNG, GIF, PDF, ZIP, MP4, and SQLite.
+- RF-R2 Preview metadata, offset, estimated size, and confidence.
+- RF-R3 Recover candidates to a separate destination without writing to the source.
+- RF-R4 Explain APFS/TRIM limitations and the need for raw access for deeper recovery.
+
+### 3.2 Non-functional
+
+- Cold start under 2 seconds; UI remains at 60 fps during background scans.
+- Use `du` for large cache directories with limits and cancellation.
+- No crash on protected/TCC paths; collect and display errors.
+- Reproducible build with `./build.sh`; no required external dependencies.
+- Works offline. Log at `~/Library/Logs/CleanMyDevice.log`.
+- Accessibility: VoiceOver labels, contrast, targets of at least 28 pt, keyboard navigation.
 
 ---
 
-## 4. Architettura
+## 4. Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -127,10 +130,10 @@ Ricavato da bundle, nib e documentazione pubblica.
 │  Sidebar · Dashboard · Module Views · Modal · Toast (HTML/CSS)│
 │                  WebBridge (JS ⇄ Swift)                       │
 └───────────────────────────┬──────────────────────────────────┘
-                            │ comandi JSON / snapshot di stato
+                            │ JSON commands / state snapshots
 ┌───────────────────────────▼──────────────────────────────────┐
 │                         Backend                               │
-│  coda background · progresso · cancellazione ·errori · stato   │
+│ background queue · progress · cancellation · errors · state  │
 └───────┬─────────┬─────────┬─────────┬─────────┬──────────────┘
         │         │         │         │         │
    JunkScanner LargeFiles Duplicates Apps   Privacy
@@ -144,38 +147,38 @@ Ricavato da bundle, nib e documentazione pubblica.
         FileManager · Process · CryptoKit · diskutil · adb · system_profiler
 ```
 
-### 4.1 Moduli
+### 4.1 Modules
 
-| Modulo | Responsabilità | Dipendenze |
+| Module | Responsibility | Dependencies |
 | --- | --- | --- |
-| `AppDelegate` | finestra AppKit, menu, caricamento UI, snapshot diagnostici | WebKit |
-| `WebBridge` | canale JSON JS ⇄ Swift, invio stato/eventi | WebKit |
-| `Backend` | stato applicativo, comandi UI, orchestrazione | scanner, cleaner |
-| `JunkScanner` | regole allowlist, dimensioni, rischio | Shell, Safety |
-| `LargeFilesScanner` | enumerazione home con soglie | FileManager |
-| `DuplicateScanner` | grouping per size + SHA-256 | CryptoKit |
-| `ApplicationScanner` | bundle .app, size, metadati, icone | Bundle/FileManager |
-| `PrivacyScanner` | cache/cronologie browser e recenti | FileManager |
-| `MalwareScanner` | LaunchAgents/Daemons, euristiche, quarantena | Shell/plist |
-| `DiskHealthService` | volumi, capacità, SMART | diskutil |
-| `PhoneService` | ADB, USB iOS, backup locali | adb, system_profiler |
-| `RecoveryService` | carving su immagini/cartelle | FileHandle |
-| `CleanerService` | Cestino, quarantena, log | NSWorkspace/FileManager |
-| `SafetyPolicy` | allowlist e protezione percorsi | — |
+| `AppDelegate` | AppKit window, menus, UI loading, diagnostic snapshots | WebKit |
+| `WebBridge` | JSON channel between JS and Swift; state/events | WebKit |
+| `Backend` | App state, UI commands, orchestration | scanners, cleaner |
+| `JunkScanner` | Allowlist rules, sizes, risk | Shell, Safety |
+| `LargeFilesScanner` | Home-folder enumeration and thresholds | FileManager |
+| `DuplicateScanner` | Group by size + SHA-256 | CryptoKit |
+| `ApplicationScanner` | App bundles, size, metadata, icons | Bundle/FileManager |
+| `PrivacyScanner` | Browser caches/history and recent items | FileManager |
+| `MalwareScanner` | LaunchAgents/Daemons, heuristics, quarantine | Shell/plist |
+| `DiskHealthService` | Volumes, capacity, S.M.A.R.T. | diskutil |
+| `PhoneService` | ADB, iOS USB, local backups | adb, system_profiler |
+| `RecoveryService` | Carving from images/folders | FileHandle |
+| `CleanerService` | Trash, quarantine, log | NSWorkspace/FileManager |
+| `SafetyPolicy` | Allowlist and protected paths | — |
 
-### 4.2 Scelte tecnologiche
+### 4.2 Technology choices
 
-- **AppKit + WKWebView**: finestra e ciclo di vita nativi, interfaccia HTML/CSS/JS inclusa nel bundle per un controllo visivo preciso; il backend Swift resta l'unico a toccare file e processi. Nessun runtime o server esterno.
-- **Icone 3D originali**: modellate e renderizzate con Blender 5.2, poi ottimizzate in `Resources/web/icons`; script riproducibile in `Tools/`.
-- **SPM non necessario**: compilazione diretta con `swiftc` e bundle `.app` generato da `build.sh`, come nel progetto di riferimento dell'utente.
-- **Nessuna dipendenza di terze parti**: CryptoKit per SHA-256, `Process` per `diskutil`/`adb`/`mdls`.
-- **Concorrenza**: `DispatchQueue.global` + callback su main; Swift 5 language mode per compatibilità.
-- **Persistenza**: stato in memoria; log locale su file. Nessun dato sensibile viene conservato o inviato.
-- **Distribuzione**: build locale ad-hoc firmata (`codesign -s -`), hardened runtime opzionale in fase 2.
+- **AppKit + WKWebView:** native window and lifecycle; HTML/CSS/JS bundled locally for precise visual control. The Swift backend remains the only layer that touches files and processes. No external runtime or server.
+- **Original 3D icons:** modeled and rendered with Blender 5.2, then optimized in `Resources/web/icons`; reproducible scripts live in `Tools/`.
+- **No SPM required:** direct `swiftc` compilation and `.app` bundle generated by `build.sh`, following the user's reference project.
+- **No third-party dependencies:** CryptoKit for SHA-256 and `Process` for `diskutil`/`adb`/`mdls`.
+- **Concurrency:** `DispatchQueue.global` with callbacks on the main queue; Swift 5 language mode for compatibility.
+- **Persistence:** in-memory state and a local log. No sensitive data is retained or sent.
+- **Distribution:** local ad-hoc signing (`codesign -s -`); hardened runtime is optional in a later phase.
 
 ---
 
-## 5. Modello dati (estratto)
+## 5. Data model (excerpt)
 
 ```swift
 enum ModuleKind { case smart, junk, largeFiles, duplicates, applications,
@@ -216,11 +219,11 @@ struct PhoneDevice { platform, name, model, osVersion, serial, storageTotal, sto
 
 ---
 
-## 6. Regole di sicurezza
+## 6. Safety rules
 
-### 6.1 Allowlist di pulizia
+### 6.1 Cleanup allowlist
 
-Solo percorsi sotto:
+Only paths under:
 
 - `~/Library/Caches`
 - `~/Library/Logs`
@@ -228,50 +231,50 @@ Solo percorsi sotto:
 - `~/Library/Developer/Xcode/iOS DeviceSupport`
 - `~/Library/Developer/CoreSimulator/Caches`
 - `~/Library/Saved Application State`
-- `~/.Trash` (svuotamento esplicito)
-- cache browser note
-- file selezionati dall'utente in Large Files / Duplicati / App
+- `~/.Trash` (explicit empty operation)
+- Known browser caches
+- Files selected by the user in Large Files / Duplicates / Applications
 
-### 6.2 Divieti assoluti
+### 6.2 Absolute prohibitions
 
-- `/`, `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/private`, `/Applications` (la root), la home stessa, `~/Library` stessa.
-- File di sistema, kext, profili di configurazione, certificati, keychain, database Mail/Foto.
-- Uso di `sudo`, `rm -rf` su percorsi non verificati, scrittura su dispositivi raw.
+- `/`, `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/private`, the `/Applications` root, the home folder itself, and `~/Library` itself.
+- System files, kernel extensions, configuration profiles, certificates, Keychain, Mail/Photos databases.
+- `sudo`, `rm -rf` on unverified paths, or writes to raw devices.
 
-### 6.3 Livelli di rischio
+### 6.3 Risk levels
 
-- **safe**: cache rigenerabili, log, DerivedData — preselezionati.
-- **review**: archivi Xcode, backup iOS, cronologie browser, cache app — non preselezionati.
-- **protected**: mai selezionabili, mostrati solo informativamente.
+- **safe:** regenerable caches, logs, DerivedData — preselected.
+- **review:** Xcode archives, iOS backups, browser history, app caches — not preselected.
+- **protected:** never selectable; shown for information only.
 
-### 6.4 Cancellazione
+### 6.4 Deletion
 
-1. `SafetyPolicy.validate(url)` + risoluzione symlink.
-2. `FileManager.trashItem` (o `removeItem` solo per il Cestino, con doppia conferma).
-3. Verifica esito, aggiornamento spazio, log.
-4. In caso di errore: nessun retry distruttivo, messaggio all'utente.
+1. Run `SafetyPolicy.validate(url)` and resolve symlinks.
+2. Use `FileManager.trashItem` (or `removeItem` only inside Trash, with a second confirmation).
+3. Check the result, refresh storage, and write to the log.
+4. On error, do not retry destructively; show the user a message.
 
-### 6.5 Quarantena malware
+### 6.5 Malware quarantine
 
-- Sposta il file sospetto in `~/Library/Application Support/CleanMyDevice/Quarantine/<timestamp>/`.
-- Non esegue, non carica, non cancella binari di sistema.
-- Per i LaunchAgent: sposta il plist, così non viene ricaricato al login.
-- Log e possibilità di ripristino manuale.
+- Move the suspicious file to `~/Library/Application Support/CleanMyDevice/Quarantine/<timestamp>/`.
+- Do not run, upload, or delete system binaries.
+- For a LaunchAgent, move its plist so it does not load at login.
+- Keep a log and provide a manual restore option.
 
 ---
 
-## 7. UI / Design system
+## 7. UI / design system
 
-### 7.1 Ispirazione
+### 7.1 Inspiration
 
-L'ispirazione è lo **stile** di CleanMyMac 5: sidebar scura traslucida, area contenuti chiara con gradienti pastello, card arrotondate, anello di scansione, icone colorate, tipografia SF Pro Rounded. Non vengono riutilizzati asset, icone, suoni, testi o marchi.
+The **style** reference is CleanMyMac 5: translucent dark sidebar, light content area with pastel gradients, rounded cards, scan ring, colorful icons, and SF Pro Rounded typography. No assets, icons, sounds, text, or marks are reused.
 
 ### 7.2 Palette
 
-| Token | Valore |
+| Token | Value |
 | --- | --- |
 | `ink` | #17171C |
-| `sidebar` | #1C1C22 (85% opacità) |
+| `sidebar` | #1C1C22 (85% opacity) |
 | `canvasTop` | #F8F6FF |
 | `canvasBottom` | #EAF3FF |
 | `violet` | #7C5CFC |
@@ -280,98 +283,98 @@ L'ispirazione è lo **stile** di CleanMyMac 5: sidebar scura traslucida, area co
 | `mint` | #35D6A4 |
 | `amber` | #FFB84D |
 | `danger` | #FF5D5D |
-| `card` | #FFFFFF a 72% |
-| `stroke` | #FFFFFF a 55% |
+| `card` | #FFFFFF at 72% |
+| `stroke` | #FFFFFF at 55% |
 
-### 7.3 Tipografia
+### 7.3 Typography
 
 - Display: SF Pro Rounded, 34–40 pt, semibold.
-- Titoli: 22–28 pt, semibold.
-- Corpo: 13–15 pt, regular.
-- Label: 11–12 pt, medium, tracking 0.4.
-- Numeri: monospaced digit per dimensioni e percentuali.
+- Headings: 22–28 pt, semibold.
+- Body: 13–15 pt, regular.
+- Labels: 11–12 pt, medium, 0.4 tracking.
+- Numbers: tabular digits for sizes and percentages.
 
-### 7.4 Struttura
+### 7.4 Layout
 
-- Finestra 1180×760, min 1000×680, title bar nascosta, sfondo traslucido.
-- Sidebar 236 pt: logo, Smart Scan, sezioni, card spazio, footer.
-- Contenuto: header 72 pt, scroll, padding 28–32.
-- Card: raggio 22, ombra morbida, bordo chiaro, hover con elevazione.
-- Anello scan: 220–260 pt, gradiente viola→rosa→ciano, animazione fluida, percentuale al centro.
-- Micro-animazioni: spring 0.35–0.5, shimmer durante scansione, transizioni opacity/scale.
-- Moduli: griglia 3 colonne adattiva; su finestre strette 2.
+- Window: 1180×760, minimum 1000×680, hidden title bar, translucent background.
+- Sidebar: 236 pt with logo, Smart Scan, sections, storage card, and footer.
+- Content: 72 pt header, scroll area, 28–32 pt padding.
+- Cards: 22 pt radius, soft shadow, light border, elevated hover state.
+- Scan ring: 220–260 pt, violet-to-pink-to-cyan gradient, smooth animation, centered percentage.
+- Micro-animations: 0.35–0.5 spring, scan shimmer, opacity/scale transitions.
+- Modules: responsive three-column grid; two columns in narrow windows.
 
-### 7.5 Flussi principali
+### 7.5 Main flows
 
-1. **Smart Scan**: apertura → CTA "Scansiona" → anello animato → riepilogo per categoria → "Pulisci selezionati" → conferma → risultato.
-2. **Modulo**: sidebar → header con descrizione → "Scansiona" → lista con checkbox → barra azioni sticky → conferma.
-3. **Telefono**: collega USB → autorizza debug/fidati → card dispositivo → analisi → backup/trim → report.
-4. **Recupero**: scegli sorgente → profondità → scansione → filtri → selezione → destinazione → recupero.
-
----
-
-## 8. Feature parity e roadmap
-
-### Fase 1 — MVP (questa build)
-
-- Dashboard, Smart Scan, System Junk, Large Files, Duplicati, Applicazioni, Privacy, Malware, Salute disco.
-- Pulizia su Cestino con conferma e log.
-- Android via ADB (analisi, backup foto, trim cache).
-- iOS: rilevamento USB e gestione backup locali.
-- Recupero: carving su cartelle e immagini disco.
-- Self-test CLI e build `.app`.
-
-### Fase 2 — Parity avanzata
-
-- Space Lens visuale, monitoraggio protezione in background, login item/launch agents con `launchctl`.
-- Pulizia Mail attachments e residui app con regole più profonde.
-- iOS: `libimobiledevice` per foto/contatti/note da backup; backup incrementale.
-- Recupero APFS raw con accesso privilegiato controllato, sessioni, filtri, anteprima completa.
-- Backup byte-to-byte con SHA-256, bad block, RAID/NAS/SSH.
-- Scheduler e menu bar.
-
-### Fase 3 — Piattaforma
-
-- Windows/Linux host, Android companion, report multi-device, crittografia dei backup, notarizzazione.
+1. **Smart Scan:** open → “Scan” CTA → animated ring → category summary → “Clean selected” → confirmation → result.
+2. **Module:** sidebar → description header → “Scan” → checkbox list → sticky action bar → confirmation.
+3. **Phone:** connect USB → authorize debugging/trust → device card → scan → backup/trim → report.
+4. **Recovery:** choose source → choose depth → scan → filter → select → choose destination → recover.
 
 ---
 
-## 9. Test e verifica
+## 8. Feature coverage and roadmap
 
-- **Unit-like self-test** (`--self-test`): regole sicurezza, formattazione, hash, scansione junk, duplicati su fixture, carving su immagine sintetica, parsing diskutil, ADB assente.
-- **Build test**: `./build.sh` senza warning bloccanti.
-- **Manual QA**: permessi negati, directory vuote, file bloccati, dispositivo assente, annullamento a metà.
-- **Safety test**: tentativi di pulizia su `/`, home, `~/Library`, symlink a `/System` → devono fallire.
-- **Performance**: scansione cache < 5 s su una home tipica; UI reattiva.
-- **Accessibilità**: VoiceOver su tutte le card e i bottoni.
+### Phase 1 — MVP (this build)
 
-### Criteri di accettazione MVP
+- Dashboard, Smart Scan, System Junk, Large Files, Duplicates, Applications, Privacy, Malware, Disk Health.
+- Cleanup to Trash with confirmation and log.
+- Android via ADB (scan, photo backup, cache trim).
+- iOS USB detection and local backup management.
+- Recovery by carving folders and disk images.
+- CLI self-test and `.app` build.
 
-1. L'app si compila e si avvia come bundle `.app`.
-2. Smart Scan produce categorie con dimensioni reali e non crasha su TCC.
-3. La pulizia sposta nel Cestino e riporta lo spazio liberato.
-4. Le regole di sicurezza bloccano i percorsi vietati.
-5. Android viene rilevato se collegato e autorizzato; in assenza mostra istruzioni.
-6. Il recupero trova e salva almeno un JPEG/PDF da un'immagine di test.
-7. Nessuna rete, nessun dato inviato all'esterno.
+### Phase 2 — Advanced coverage
+
+- Visual Space Lens, background protection monitoring, login items/launch agents through `launchctl`.
+- Mail attachments and deeper app-leftover rules.
+- iOS photos/contacts/notes from backups with `libimobiledevice`; incremental backups.
+- Controlled privileged raw APFS recovery, sessions, filters, full preview.
+- Byte-to-byte backups with SHA-256, bad-block checks, RAID/NAS/SSH.
+- Scheduler and menu bar.
+
+### Phase 3 — Platform
+
+- Windows/Linux host, Android companion, multi-device reports, backup encryption, notarization.
 
 ---
 
-## 10. Rischi e mitigazioni
+## 9. Tests and verification
 
-| Rischio | Impatto | Mitigazione |
+- **Unit-like self-test** (`--self-test`): safety rules, formatting, hashes, junk scan, fixture duplicates, carving a synthetic image, `diskutil` parsing, and missing ADB.
+- **Build check:** `./build.sh` completes without blocking warnings.
+- **Manual QA:** denied permissions, empty directories, locked files, missing devices, and mid-scan cancellation.
+- **Safety tests:** cleanup attempts on `/`, home, `~/Library`, or a symlink to `/System` must fail.
+- **Performance:** cache scan under 5 seconds on a typical home folder; responsive UI.
+- **Accessibility:** VoiceOver coverage for every card and button.
+
+### MVP acceptance criteria
+
+1. The app builds and launches as an `.app` bundle.
+2. Smart Scan returns category sizes and does not crash on TCC-protected paths.
+3. Cleanup moves files to Trash and reports recovered space.
+4. Safety rules block prohibited paths.
+5. An authorized Android device is detected; otherwise, the app shows instructions.
+6. Recovery finds and saves at least one JPEG/PDF from a test image.
+7. No network access and no data sent externally.
+
+---
+
+## 10. Risks and mitigations
+
+| Risk | Impact | Mitigation |
 | --- | --- | --- |
-| TCC/Full Disk Access limita le scansioni | risultati parziali | banner permessi, errori espliciti, cartelle utente |
-| Cancellazione accidentale | perdita dati | Cestino, conferma, risk level, allowlist |
-| APFS/TRIM rende irrecuperabili i file | aspettative | messaggio chiaro, carving su immagini, fase 2 raw |
-| adb assente o device non autorizzato | modulo vuoto | detezione tool, istruzioni, stato connessione |
-| App firmata ad-hoc | Gatekeeper | build locale, istruzioni `xattr`, firma Developer ID in fase 2 |
-| Marchi di terzi | legale | nome diverso, asset originali, clean-room documentata |
-| Scansioni lente su home grandi | UX | limiti, `du`, background, annullamento |
+| TCC/Full Disk Access limits scans | Partial results | Permission banner, clear errors, user folders |
+| Accidental deletion | Data loss | Trash, confirmation, risk level, allowlist |
+| APFS/TRIM makes files unrecoverable | User expectations | Clear message, image carving, later raw-scan phase |
+| ADB missing or device unauthorized | Empty module | Detect tool, instructions, connection status |
+| Ad-hoc app signature | Gatekeeper warning | Local build, `xattr` instructions, Developer ID in phase 2 |
+| Third-party marks | Legal risk | Different name, original assets, documented clean-room process |
+| Slow scans on large home folders | Poor UX | Limits, `du`, background work, cancellation |
 
 ---
 
-## 11. Struttura del repository
+## 11. Repository structure
 
 ```
 CleanMyDevice/
@@ -381,22 +384,22 @@ CleanMyDevice/
 ├── run.sh
 ├── Sources/
 │   ├── AppKit/       # main, AppDelegate, WebBridge
-│   ├── Backend/      # stato, comandi, orchestrazione
-│   ├── Core/         # modelli, sicurezza, shell, formati
-│   ├── Services/     # scanner, telefono, recupero, cleaner
+│   ├── Backend/      # state, commands, orchestration
+│   ├── Core/         # models, safety, shell, formatting
+│   ├── Services/     # scanners, phone, recovery, cleanup
 │   └── App/          # self-test CLI
 ├── Resources/
 │   ├── web/          # index.html, styles.css, app.js
 │   └── AppIcon.icns
-├── Docs/             # screenshot dell'app
+├── Docs/             # app screenshots
 └── Tools/
     └── IconGen.swift
 ```
 
-## 12. Build e uso
+## 12. Build and use
 
 ```bash
-./build.sh          # produce CleanMyDevice.app
+./build.sh          # creates CleanMyDevice.app
 open CleanMyDevice.app
 ./CleanMyDevice.app/Contents/MacOS/CleanMyDevice --self-test
 ./CleanMyDevice.app/Contents/MacOS/CleanMyDevice --scan-cli --json
@@ -404,20 +407,20 @@ open CleanMyDevice.app
 
 ---
 
-## 13. Stato implementazione (v1.1)
+## 13. Implementation status (v1.1)
 
-- [x] Smart Scan, Junk, File grandi, Duplicati, Applicazioni, Privacy, Malware, Disco.
-- [x] Telefono Android/iOS backup; Recupero carving; pulizia con Cestino.
-- [x] Onboarding, esclusioni persistenti, quarantena con ripristino.
-- [x] UI 1.1 con icone 3D originali, card glass, anello con orbite e onboarding illustrato.
-- [x] CI, self-test (30 PASS) e build `.app` firmata ad-hoc.
-- [ ] Notarizzazione, aggiornamenti firmati, localizzazione, accessibilità completa.
-- [ ] Space Lens, Performance, Protection continua, APFS raw, HFS+/NTFS/exFAT.
+- [x] Smart Scan, Junk, Large Files, Duplicates, Applications, Privacy, Malware, Disk.
+- [x] Android/iOS phone backups; recovery carving; cleanup to Trash.
+- [x] Onboarding, persistent exclusions, quarantine with restore.
+- [x] UI 1.1 with original 3D icons, glass cards, orbital scan ring, illustrated onboarding.
+- [x] CI, self-test (30 PASS), and ad-hoc signed `.app` build.
+- [ ] Notarization, signed updates, localization, complete accessibility.
+- [ ] Space Lens, Performance, continuous Protection, raw APFS, HFS+/NTFS/exFAT.
 
-Vedi [`NEXT_STEPS.md`](NEXT_STEPS.md) per il piano operativo completo.
+See [`NEXT_STEPS.md`](NEXT_STEPS.md) for the full operational plan.
 
 ---
 
-## 14. Nota clean-room e legale
+## 14. Clean-room and legal note
 
-CleanMyDevice è un progetto indipendente. Non contiene codice, binari, risorse grafiche, icone, suoni, testi o marchi di CleanMyMac, Disk Drill o MacPaw/CleverFiles. L'analisi dei bundle installati è servita esclusivamente a costruire una mappa delle funzionalità pubblicamente osservabili. L'interfaccia è ispirata a convenzioni di design generali (sidebar, card, anello di scansione) e usa esclusivamente SF Symbols e grafica generata dal progetto. L'utente è responsabile di possedere le licenze dei software di riferimento e di usare l'app su dispositivi propri o autorizzati. Nessuna funzione aggira licenze, DRM, FileVault, SIP o protezioni dei dispositivi.
+CleanMyDevice is an independent project. It contains no code, binaries, graphic resources, icons, sounds, text, or marks from CleanMyMac, Disk Drill, or MacPaw/CleverFiles. Analysis of installed bundles was used only to map publicly observable features. The interface follows general design conventions (sidebar, cards, scan ring) and uses SF Symbols and project-generated graphics. The user is responsible for holding licenses for reference software and using the app on devices they own or are authorized to manage. No feature bypasses licenses, DRM, FileVault, SIP, or device protections.
